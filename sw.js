@@ -1,5 +1,5 @@
 /* Seven Hours — service worker (offline caching) */
-const CACHE = 'seven-hours-v1';
+const CACHE = 'seven-hours-v2';
 const ASSETS = [
   './',
   './index.html',

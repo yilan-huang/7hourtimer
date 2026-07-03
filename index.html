@@ -127,29 +127,61 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
   width:40%;height:40%;border:1px solid transparent;background:var(--card-fill-hover);
   box-shadow:0 0 0 1.5px var(--accent-soft),0 14px 40px var(--shadow);
 }
-.hub .hub-idle{transition:opacity .35s}
+.hub .hub-idle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  gap:0;transition:opacity .35s}
 .hub .hub-active{position:absolute;inset:0;display:none;flex-direction:column;
   align-items:center;justify-content:center;gap:6px;padding:10px}
 .hub.featured .hub-idle{opacity:0;pointer-events:none}
 .hub.featured .hub-active{display:flex;animation:fadeIn .5s .15s both}
 @keyframes fadeIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
-.hub .big{font-size:clamp(26px,5.6vw,46px);font-weight:700;line-height:1;color:var(--ink-soft)}
-.hub .lab{font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--ink-soft);margin-top:5px}
 .hub .htag{font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;letter-spacing:.16em;
   text-transform:uppercase;color:var(--accent);font-weight:700}
 .hub .hname{font-size:clamp(15px,2.4vw,21px);font-weight:700;letter-spacing:-.01em;line-height:1.1;
   max-width:90%}
 .hub .htime{font-family:"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;
   font-size:clamp(30px,6vw,52px);font-weight:200;line-height:1}
-.hub .hbtns{display:flex;gap:8px;margin-top:4px}
-.hub .hbtns button{font-family:"Helvetica Neue",Arial,sans-serif;cursor:pointer;font-size:10px;
-  font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:8px 14px;border-radius:7px;
-  border:1.5px solid;transition:background .15s,color .15s}
-.hub .b-pause{border-color:var(--accent);color:var(--accent);background:rgba(255,255,255,.12)}
-.hub .b-pause:hover{background:var(--accent);color:#fff}
-.hub .b-fin{border-color:var(--done);color:var(--done);background:rgba(255,255,255,.12)}
-.hub .b-fin:hover{background:var(--done);color:#fff}
+.hub .hbtns{display:flex;gap:14px;margin-top:8px}
+
+/* idle center: soft light dots swirling slowly & organically (no box) */
+.orb{position:absolute;left:50%;top:50%;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%, var(--accent), transparent 72%);
+  filter:blur(.4px);will-change:transform,opacity}
+.hub-idle .orb:nth-child(1),.mswirl .orb:nth-child(1){width:12px;height:12px;margin:-6px;animation:swirlA 11s ease-in-out infinite}
+.hub-idle .orb:nth-child(2),.mswirl .orb:nth-child(2){width:8px;height:8px;margin:-4px;animation:swirlB 14s ease-in-out infinite}
+.hub-idle .orb:nth-child(3),.mswirl .orb:nth-child(3){width:6px;height:6px;margin:-3px;animation:swirlC 9s ease-in-out infinite}
+@keyframes swirlA{
+  0%{transform:translate(-18px,-10px) scale(1);opacity:.2}
+  30%{transform:translate(14px,-16px) scale(1.15);opacity:.6}
+  60%{transform:translate(20px,12px) scale(.9);opacity:.35}
+  100%{transform:translate(-18px,-10px) scale(1);opacity:.2}
+}
+@keyframes swirlB{
+  0%{transform:translate(16px,8px) scale(1);opacity:.15}
+  35%{transform:translate(-14px,14px) scale(1.2);opacity:.5}
+  70%{transform:translate(-8px,-16px) scale(.85);opacity:.3}
+  100%{transform:translate(16px,8px) scale(1);opacity:.15}
+}
+@keyframes swirlC{
+  0%{transform:translate(0,16px) scale(1);opacity:.12}
+  40%{transform:translate(18px,-6px) scale(1.25);opacity:.45}
+  75%{transform:translate(-16px,4px) scale(.9);opacity:.25}
+  100%{transform:translate(0,16px) scale(1);opacity:.12}
+}
+@media(prefers-reduced-motion:reduce){.orb{animation:none!important}}
+
+/* shared big round icon buttons */
+.icon-btn{cursor:pointer;border:1.5px solid;border-radius:50%;background:rgba(255,255,255,.12);
+  display:grid;place-items:center;padding:0;transition:background .15s,color .15s,transform .1s;
+  width:44px;height:44px}
+.icon-btn svg{width:22px;height:22px;fill:currentColor;pointer-events:none}
+.icon-btn:active{transform:scale(.92)}
+.hub .b-pause,.spoke .b-go,.cf-card .b-go{border-color:var(--accent);color:var(--accent)}
+.hub .b-pause:hover,.spoke .b-go:hover,.cf-card .b-go:hover{background:var(--accent);color:#fff}
+.hub .b-fin,.spoke .b-done,.cf-card .b-done{border-color:var(--done);color:var(--done)}
+.hub .b-fin:hover,.spoke .b-done:hover,.cf-card .b-done:hover{background:var(--done);color:#fff}
+/* hub buttons are the primary action → biggest */
+.hub .hbtns .icon-btn{width:54px;height:54px}
+.hub .hbtns .icon-btn svg{width:26px;height:26px}
 
 /* spokes */
 .spoke{
@@ -184,86 +216,67 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
 .spoke.done .sdot{background:var(--done)}
 .spoke.overtime .sdot{background:var(--done);animation:pulse 1.6s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-.spoke .sctl{display:flex;gap:6px;position:absolute;left:0;right:0;bottom:14px;justify-content:center}
-.spoke .sctl button{font-family:"Helvetica Neue",Arial,sans-serif;cursor:pointer;font-size:10px;
-  font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:7px 11px;border-radius:7px;
-  border:1.5px solid;transition:background .15s,color .15s}
-.spoke .b-go{border-color:var(--accent);color:var(--accent);background:rgba(255,255,255,.12)}
+.spoke .sctl{display:flex;gap:9px;position:absolute;left:0;right:0;bottom:14px;justify-content:center}
+.spoke .sctl .icon-btn{width:38px;height:38px}
+.spoke .sctl .icon-btn svg{width:19px;height:19px}
+.spoke .b-go{border-color:var(--accent);color:var(--accent)}
 .spoke .b-go:hover{background:var(--accent);color:#fff}
-.spoke .b-done{border-color:var(--done);color:var(--done);background:rgba(255,255,255,.12)}
+.spoke .b-done{border-color:var(--done);color:var(--done)}
 .spoke .b-done:hover{background:var(--done);color:#fff}
 .spoke.done .b-done{background:var(--done);color:#fff}
 
 .stage-hint{text-align:center;font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;
   color:var(--ink-soft);letter-spacing:.08em;margin-top:6px}
 
-/* ===== mobile-only gallery layout (hidden on desktop) ===== */
+/* ===== mobile-only Cover Flow layout (hidden on desktop) ===== */
 .mstage{display:none}
-.mhub{
-  width:100%;max-width:300px;min-height:148px;margin:0 auto;border-radius:22px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-  gap:4px;padding:18px 16px;
+/* carousel stage */
+.coverflow{position:relative;width:100%;height:340px;overflow:hidden;touch-action:pan-y;
+  user-select:none;-webkit-user-select:none}
+.cf-track{position:absolute;inset:0}
+.cf-card{
+  position:absolute;left:50%;top:50%;width:264px;min-height:264px;
+  transform:translate(-50%,-50%);transform-origin:center center;
+  border-radius:26px;padding:26px 20px 82px;text-align:center;
   background:var(--card-fill);border:1px solid var(--card-border);
-  -webkit-backdrop-filter:blur(11px) saturate(1.2);backdrop-filter:blur(11px) saturate(1.2);
-  box-shadow:0 6px 22px rgba(40,30,20,.12);
-  transition:background .5s,border-color .5s,box-shadow .5s;
+  -webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);
+  box-shadow:0 10px 30px rgba(40,30,20,.16);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  transition:transform .45s cubic-bezier(.3,.8,.3,1),opacity .45s,border-color .4s,box-shadow .4s;
 }
-.mhub.featured{background:var(--card-fill-hover);border:1px solid transparent;
-  box-shadow:0 0 0 1.5px var(--accent-soft),0 14px 40px var(--shadow);
-  -webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px)}
-.mhub .big{font-size:42px;font-weight:700;color:var(--ink-soft);line-height:1}
-.mhub .lab{font-family:"Helvetica Neue",Arial,sans-serif;font-size:9px;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--ink-soft);margin-top:4px}
-.mhub-active{display:none;flex-direction:column;align-items:center;gap:5px}
-.mhub.featured .mhub-idle{display:none}
-.mhub.featured .mhub-active{display:flex;animation:fadeIn .4s both}
-.mhub .htag{font-family:"Helvetica Neue",Arial,sans-serif;font-size:9px;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--accent);font-weight:700}
-.mhub .hname{font-size:17px;font-weight:700;line-height:1.1;max-width:88%}
-.mhub .htime{font-family:"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;
-  font-size:40px;font-weight:200;line-height:1}
-.mhub .hbtns{display:flex;gap:7px;margin-top:4px}
-.mhub .hbtns button{font-family:"Helvetica Neue",Arial,sans-serif;cursor:pointer;font-size:9px;
-  font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:7px 13px;border-radius:7px;
-  border:1.5px solid;background:rgba(255,255,255,.12)}
-.mhub .b-pause{border-color:var(--accent);color:var(--accent)}
-.mhub .b-fin{border-color:var(--done);color:var(--done)}
-.mgallery-label{font-family:"Helvetica Neue",Arial,sans-serif;font-size:9px;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--ink-soft);text-align:center;margin:16px 0 8px}
-.mgallery{display:flex;overflow-x:auto;padding:6px 16px 14px;
-  -webkit-overflow-scrolling:touch;scrollbar-width:none}
-.mgallery::-webkit-scrollbar{display:none}
-.mtrack{display:flex;gap:13px}
-.mcard{
-  flex:0 0 134px;min-height:150px;border-radius:20px;padding:14px 12px 42px;position:relative;
-  background:var(--card-fill);border:1px solid var(--card-border);
-  -webkit-backdrop-filter:blur(11px) saturate(1.2);backdrop-filter:blur(11px) saturate(1.2);
-  box-shadow:0 6px 22px rgba(40,30,20,.12);text-align:center;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  transition:opacity .5s,transform .5s,flex-basis .5s,padding .5s,margin .5s;
-}
-.mcard.running{opacity:0;transform:scale(.6);pointer-events:none;flex-basis:0;width:0;
-  padding:0;margin:0;overflow:hidden}
-.mcard.done{opacity:.5;border-color:rgba(60,110,79,.22)}
-.mcard.done .mname{text-decoration:line-through;text-decoration-color:var(--done)}
-.mcard .mname{font-size:15px;font-weight:700;line-height:1.1;outline:none;border-radius:4px;padding:1px 3px}
-.mcard .mname:focus{background:rgba(200,73,47,.08)}
-.mcard .mnote{font-family:"Helvetica Neue",Arial,sans-serif;font-size:9.5px;color:var(--ink-soft);
-  line-height:1.3;max-width:110px}
-.mcard .mtime{font-family:"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;
-  font-size:22px;font-weight:300}
-.mcard.done .mtime{color:var(--done);font-size:15px;font-weight:600}
-.mcard.overtime .mtime{color:var(--done);font-weight:600}
-.mcard.overtime{border-color:var(--done-soft)}
-.mcard .mdot{width:8px;height:8px;border-radius:50%;background:var(--accent-soft)}
-.mcard.done .mdot{background:var(--done)}
-.mcard .mctl{display:flex;gap:5px;position:absolute;left:0;right:0;bottom:12px;justify-content:center}
-.mcard .mctl button{font-family:"Helvetica Neue",Arial,sans-serif;cursor:pointer;font-size:9px;
-  font-weight:600;letter-spacing:.03em;text-transform:uppercase;padding:6px 9px;border-radius:6px;
-  border:1.5px solid;transition:background .15s,color .15s}
-.mcard .b-go{border-color:var(--accent);color:var(--accent);background:rgba(255,255,255,.12)}
-.mcard .b-done{border-color:var(--done);color:var(--done);background:rgba(255,255,255,.12)}
-.mcard.done .b-done{background:var(--done);color:#fff}
+/* during drag/inertia the position is driven per-frame → no CSS tweening (avoids lag) */
+.cf-dragging .cf-card{transition:opacity .2s,border-color .4s,box-shadow .4s!important}
+.cf-card.cf-center{box-shadow:0 16px 44px rgba(40,30,20,.22)}
+.cf-card.cf-center.running,.cf-card.cf-center.overtime{border-color:var(--accent-soft);
+  box-shadow:0 0 0 1.5px var(--accent-soft),0 18px 50px rgba(40,30,20,.24)}
+/* finished / overrun timers recede — very faint, washed-out */
+.cf-card.done{border-color:transparent;opacity:.5;filter:saturate(.28)}
+.cf-card.cf-center.done{opacity:.7}   /* a touch more visible when it's the one you're looking at */
+.cf-card.done .mname{text-decoration:line-through;text-decoration-color:var(--done)}
+.cf-card .mname{font-size:22px;font-weight:700;line-height:1.15;outline:none;border-radius:4px;padding:1px 3px;max-width:96%}
+.cf-card .mname:focus{background:rgba(200,73,47,.08)}
+.cf-card .mnote{font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;color:var(--ink-soft);
+  line-height:1.3;max-width:90%}
+.cf-card .mtime{font-family:"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;
+  font-size:46px;font-weight:200;line-height:1}
+.cf-card.done .mtime{color:var(--done);font-weight:600}
+.cf-card.overtime .mtime{color:var(--done);font-weight:600}
+.cf-card .mdot{width:9px;height:9px;border-radius:50%;background:var(--accent-soft)}
+.cf-card.done .mdot{background:var(--done)}
+.cf-card.overtime .mdot{background:var(--done);animation:pulse 1.6s infinite}
+/* non-centered cards can't be interacted with (except to tap-to-center) */
+.cf-card:not(.cf-center) .mctl,.cf-card:not(.cf-center) .mname{pointer-events:none}
+.cf-card .mctl{display:flex;gap:14px;position:absolute;left:0;right:0;bottom:18px;justify-content:center}
+.cf-card .mctl .icon-btn{width:50px;height:50px}
+.cf-card .mctl .icon-btn svg{width:24px;height:24px}
+.cf-card .b-go{border-color:var(--accent);color:var(--accent)}
+.cf-card .b-done{border-color:var(--done);color:var(--done)}
+.cf-card.done .b-done{background:var(--done);color:#fff}
+/* dots pager */
+.cf-dots{display:flex;justify-content:center;gap:7px;margin-top:14px;flex-wrap:wrap}
+.cf-dot{width:7px;height:7px;border-radius:50%;background:rgba(31,27,22,.2);cursor:pointer;transition:background .2s,transform .2s}
+.cf-dot.on{background:var(--accent);transform:scale(1.3)}
+body.night .cf-dot{background:rgba(255,255,255,.25)}
 
 @media(max-width:600px){
   /* swap: hide the radial dial, show the gallery */
@@ -305,7 +318,6 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
   .stage{max-width:440px}
   .spoke{width:104px;height:104px;margin-left:-52px;margin-top:-52px;padding:9px 7px}
   .spoke .sname{font-size:11px}.spoke .stime{font-size:15px}
-  .spoke .sctl button{padding:4px 6px;font-size:9px}
   /* record table: tighten so it fits a phone width */
   .history{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .htable th,.htable td{padding:8px 7px;font-size:11px}
@@ -477,35 +489,25 @@ body.night .tod-control .tod-lab,body.night .footer-note{color:rgba(255,255,255,
 
   <div class="stage" id="stage">
     <div class="hub" id="hub">
-      <div class="hub-idle"><div class="big" id="hubCount">0/7</div><div class="lab">done today</div></div>
+      <div class="hub-idle" id="hubIdle"><span class="orb"></span><span class="orb"></span><span class="orb"></span></div>
       <div class="hub-active">
         <span class="htag">Now running</span>
         <span class="hname" id="hubName">&mdash;</span>
         <span class="htime" id="hubTime">60:00</span>
         <div class="hbtns">
-          <button class="b-pause" id="hubPause">Pause</button>
-          <button class="b-fin" id="hubFin">Finish</button>
+          <button class="icon-btn b-pause" id="hubPause" aria-label="Pause"></button>
+          <button class="icon-btn b-fin" id="hubFin" aria-label="Finish"></button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- mobile-only layout: featured card on top + auto-scrolling gallery -->
+  <!-- mobile-only layout: Cover Flow carousel (big centered card, peeking neighbors, infinite swipe) -->
   <div class="mstage" id="mstage">
-    <div class="mhub" id="mhub">
-      <div class="mhub-idle"><div class="big" id="mHubCount">0/7</div><div class="lab">done today</div></div>
-      <div class="mhub-active">
-        <span class="htag">Now running</span>
-        <span class="hname" id="mHubName">&mdash;</span>
-        <span class="htime" id="mHubTime">60:00</span>
-        <div class="hbtns">
-          <button class="b-pause" id="mHubPause">Pause</button>
-          <button class="b-fin" id="mHubFin">Finish</button>
-        </div>
-      </div>
+    <div class="coverflow" id="coverflow">
+      <div class="cf-track" id="cfTrack"></div>
     </div>
-    <div class="mgallery-label">&larr; swipe &middot; auto-scrolling &rarr;</div>
-    <div class="mgallery" id="mgallery"><div class="mtrack" id="mtrack"></div></div>
+    <div class="cf-dots" id="cfDots"></div>
   </div>
 
   <div class="end-day-wrap">
@@ -636,6 +638,13 @@ function save(){localStorage.setItem(KEY,JSON.stringify(state));}
 function loadHist(){try{return JSON.parse(localStorage.getItem(HKEY))||[];}catch(e){return[];}}
 function saveHist(h){localStorage.setItem(HKEY,JSON.stringify(h));}
 function fmt(s){const m=Math.floor(s/60),sec=s%60;return String(m).padStart(2,'0')+":"+String(sec).padStart(2,'0');}
+/* inline SVG icons for the control buttons */
+const ICON={
+  play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>',
+  check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  undo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5V3M5 7a8 8 0 1 1-2 5.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
 // display for a category: counts down to 00:00, then shows overtime as +MM:SS
 function timerText(c){
   if(c.elapsed>=c.goal){const ov=c.elapsed-c.goal;return '+'+fmt(ov);}
@@ -670,6 +679,20 @@ const TOD_ANCHORS=[
 ];
 function todLerp(a,b,t){return Math.round(a+(b-a)*t);}
 function todRGB(c1,c2,t){return [todLerp(c1[0],c2[0],t),todLerp(c1[1],c2[1],t),todLerp(c1[2],c2[2],t)];}
+// stable hue (0-360) derived from a timer's name → its signature color
+function hueFromName(name){
+  let h=0;const s=(name||'').toLowerCase();
+  for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
+  return h%360;
+}
+function hslToRgb(h,s,l){
+  h/=360;s/=100;l/=100;
+  const k=n=>(n+h*12)%12, a=s*Math.min(l,1-l);
+  const f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+  return [Math.round(f(0)*255),Math.round(f(8)*255),Math.round(f(4)*255)];
+}
+// a timer's signature color as a moderately saturated, mid tone
+function signatureRGB(name){return hslToRgb(hueFromName(name),52,55);}
 // mix a color toward its luminance-grey by amount k (0=unchanged, 1=fully grey)
 function todDesat(c,k){const g=0.299*c[0]+0.587*c[1]+0.114*c[2];
   return [Math.round(c[0]+(g-c[0])*k),Math.round(c[1]+(g-c[1])*k),Math.round(c[2]+(g-c[2])*k)];}
@@ -714,10 +737,16 @@ function applyTimeOfDay(){
   }
   // on dark backgrounds keep pools near the base tone (subtle), brighter days can pop
   const pa = s.isDark ? 0.72 : 0.88;
-  root.setProperty('--glow',todRgba(s.gl, s.isDark?0.66:0.82));
-  root.setProperty('--bg-pool1',todRgba(s.p1,pa));
-  root.setProperty('--bg-pool2',todRgba(s.p2,pa-0.04));
-  root.setProperty('--bg-pool3',todRgba(s.p3,pa-0.02));
+  // when a timer is running, blend ITS signature color into the pools + accent
+  const act = (activeIdx>=0 && state.cats[activeIdx] && state.cats[activeIdx].running) ? state.cats[activeIdx] : null;
+  const sig = act ? signatureRGB(act.name) : null;
+  const mix = (base,k)=> sig ? todRGB(base,sig,k) : base;
+  root.setProperty('--glow',todRgba(mix(s.gl,0.55), s.isDark?0.66:0.82));
+  root.setProperty('--bg-pool1',todRgba(mix(s.p1,0.6),pa));
+  root.setProperty('--bg-pool2',todRgba(mix(s.p2,0.32),pa-0.04));
+  root.setProperty('--bg-pool3',todRgba(mix(s.p3,0.45),pa-0.02));
+  // accent shifts toward the active timer's color (used by its buttons/ring)
+  root.setProperty('--accent', todRgb(sig ? todRGB(s.ac,sig,0.55) : s.ac));
   root.setProperty('--hour-hue','0deg');root.setProperty('--hour-bright','1');
   document.getElementById('sky').style.background=`linear-gradient(90deg,${todRgb(s.b1)},${todRgb(s.b2)},${todRgb(s.b3)})`;
   // greeting always follows the ACTUAL time, never the manual override
@@ -750,8 +779,8 @@ function buildSpokes(){
       <span class="stime" data-time="${i}">${fmt(c.remaining)}</span>
       <span class="sdot"></span>
       <div class="sctl">
-        <button class="b-go" data-act="toggle" data-i="${i}">Start</button>
-        <button class="b-done" data-act="done" data-i="${i}">Finish</button>
+        <button class="icon-btn b-go" data-act="toggle" data-i="${i}" aria-label="Start"></button>
+        <button class="icon-btn b-done" data-act="done" data-i="${i}" aria-label="Finish"></button>
       </div>`;
     stage.appendChild(sp);spokeEls.push(sp);
   });
@@ -789,71 +818,145 @@ function refreshSpoke(i){
   sp.classList.toggle('overtime', overtime);
   const t=sp.querySelector('.stime');if(t)t.textContent=c.running?timerText(c):(c.done?doneLabel(c):fmt(c.remaining));
   const go=sp.querySelector('[data-act="toggle"]');
-  if(go){go.textContent=c.running?'Pause':(c.elapsed>0?'Resume':'Start');go.disabled=false;}
-  const dn=sp.querySelector('[data-act="done"]');if(dn)dn.textContent=c.done?'Undo':'Finish';
+  if(go){go.innerHTML=c.running?ICON.pause:ICON.play;go.setAttribute('aria-label',c.running?'Pause':(c.elapsed>0?'Resume':'Start'));go.disabled=false;}
+  const dn=sp.querySelector('[data-act="done"]');if(dn){dn.innerHTML=c.done?ICON.undo:ICON.check;dn.setAttribute('aria-label',c.done?'Undo':'Finish');}
 }
 
-/* ---- mobile gallery (mirrors the same state) ---- */
+/* ---- mobile Cover Flow carousel (mirrors the same state) ---- */
 const mstage=document.getElementById('mstage');
-const mhub=document.getElementById('mhub');
-const mgallery=document.getElementById('mgallery');
-const mtrack=document.getElementById('mtrack');
+const coverflow=document.getElementById('coverflow');
+const cfTrack=document.getElementById('cfTrack');
+const cfDots=document.getElementById('cfDots');
 let mcardEls=[];
+let cfIndex=0;          // settled centered index
+let cfPos=0;            // fractional position on the ring (during drag/inertia)
+let cfMoved=false;      // true if the last pointer interaction was a real drag (suppress click)
 function buildMobile(){
-  mtrack.innerHTML='';mcardEls=[];
+  cfTrack.innerHTML='';mcardEls=[];
   state.cats.forEach((c,i)=>{
     const el=document.createElement('div');
-    el.className='mcard';el.dataset.i=i;
+    el.className='cf-card';el.dataset.i=i;
     el.innerHTML=`
       <span class="mname" contenteditable="true" spellcheck="false" data-i="${i}">${c.name}</span>
       <span class="mnote">${c.note||''}</span>
       <span class="mtime" data-time="${i}">${fmt(c.remaining)}</span>
       <span class="mdot"></span>
       <div class="mctl">
-        <button class="b-go" data-act="toggle" data-i="${i}">Start</button>
-        <button class="b-done" data-act="done" data-i="${i}">Finish</button>
+        <button class="icon-btn b-go" data-act="toggle" data-i="${i}" aria-label="Start"></button>
+        <button class="icon-btn b-done" data-act="done" data-i="${i}" aria-label="Finish"></button>
       </div>`;
-    mtrack.appendChild(el);mcardEls.push(el);
+    cfTrack.appendChild(el);mcardEls.push(el);
   });
+  // dots
+  cfDots.innerHTML='';
+  state.cats.forEach((_,i)=>{const d=document.createElement('span');d.className='cf-dot';d.dataset.i=i;cfDots.appendChild(d);});
+  if(cfIndex>=state.cats.length)cfIndex=0;
+  // center the active/running timer if there is one
+  const run=state.cats.findIndex(c=>c.running);
+  if(run>=0)cfIndex=run;
+  cfPos=cfIndex;
+  layoutCoverflow();
+}
+// render every card from the fractional position cfPos (enables smooth drag + inertia)
+function layoutCoverflow(){
+  const n=state.cats.length;if(!n)return;
+  mcardEls.forEach((el,i)=>{
+    // signed fractional distance on the ring from the current position (wraps → infinite)
+    let off=i-cfPos;
+    off=((off % n)+n)%n;          // 0..n
+    if(off>n/2)off-=n;            // -n/2..n/2
+    const abs=Math.abs(off);
+    if(abs>2.4){el.style.display='none';return;}   // render center + ~2 neighbors each side
+    el.style.display='';
+    const running=state.cats[i].running;
+    // smooth interpolation by distance (t=0 centered, t=1 one step away, t≥2 far)
+    const t=Math.min(abs,2);
+    const baseScale = 1 - 0.26*Math.min(t,1) - 0.16*Math.max(0,t-1);   // 1 → .74 → .58
+    const scale = baseScale * (running && abs<0.5 ? 1.12 : 1);          // running center grows
+    const op = 1 - 0.5*Math.min(t,1) - 0.28*Math.max(0,t-1);           // 1 → .5 → .22
+    const x = off*74;                                                   // % translate per step
+    el.style.transform=`translate(-50%,-50%) translateX(${x}%) scale(${scale})`;
+    el.style.opacity=Math.max(0,op);
+    el.style.zIndex=String(100-Math.round(abs*10));
+    el.classList.toggle('cf-center',abs<0.5);
+  });
+  cfIndex=((Math.round(cfPos)%n)+n)%n;
+  cfDots.querySelectorAll('.cf-dot').forEach((d,i)=>d.classList.toggle('on',i===cfIndex));
+}
+
+/* ---- inertia / momentum animation toward a settling index ---- */
+let cfAnimRAF=null, cfVel=0;
+function cfStopAnim(){if(cfAnimRAF){cancelAnimationFrame(cfAnimRAF);cfAnimRAF=null;}}
+function cfFling(v0){        // v0 in "cards per frame" units
+  cfStopAnim();coverflow.classList.add('cf-dragging');
+  cfVel=Math.max(-2.2,Math.min(2.2,v0));   // cap so it doesn't rocket across everything
+  const step=()=>{
+    cfPos+=cfVel;
+    cfVel*=0.90;                            // friction
+    // when slow enough, ease into the nearest card and stop
+    if(Math.abs(cfVel)<0.012){
+      const target=Math.round(cfPos);
+      cfPos += (target-cfPos)*0.2;
+      if(Math.abs(target-cfPos)<0.002){cfPos=target;layoutCoverflow();cfStopAnim();
+        coverflow.classList.remove('cf-dragging');
+        cfIndex=((target%state.cats.length)+state.cats.length)%state.cats.length;
+        scheduleReturnToActive();return;}
+    }
+    layoutCoverflow();
+    cfAnimRAF=requestAnimationFrame(step);
+  };
+  cfAnimRAF=requestAnimationFrame(step);
+}
+function cfCenterOn(i){cfStopAnim();coverflow.classList.add('cf-dragging');
+  // animate to the nearest equivalent of i on the ring
+  const n=state.cats.length;let d=i-((cfPos%n)+n)%n;
+  if(d>n/2)d-=n; else if(d<-n/2)d+=n;
+  cfVel=0;const target=cfPos+d;
+  const ease=()=>{cfPos+=(target-cfPos)*0.2;
+    if(Math.abs(target-cfPos)<0.003){cfPos=target;cfIndex=((i%n)+n)%n;layoutCoverflow();cfStopAnim();coverflow.classList.remove('cf-dragging');scheduleReturnToActive();return;}
+    layoutCoverflow();cfAnimRAF=requestAnimationFrame(ease);};
+  cfStopAnim();cfAnimRAF=requestAnimationFrame(ease);
+}
+/* after the user swipes away, drift back to the running timer once idle for 5s */
+let cfReturnTimer=null;
+function scheduleReturnToActive(){
+  clearTimeout(cfReturnTimer);
+  const run=state.cats.findIndex(c=>c.running);
+  if(run<0 || run===cfIndex)return;   // nothing running, or already centered on it
+  cfReturnTimer=setTimeout(()=>{
+    const r=state.cats.findIndex(c=>c.running);
+    if(r>=0 && r!==cfIndex){cfCenterOn(r);}
+  },5000);
 }
 function refreshMcard(i){
   const c=state.cats[i],el=mcardEls[i];if(!el)return;
   const overtime = c.done && c.running;
   el.classList.toggle('running',c.running);
-  el.classList.toggle('done', c.done && !c.running);
+  el.classList.toggle('done', c.done);
   el.classList.toggle('overtime', overtime);
-  // parked-done cards slide to the far right; overtime (done+running) stays in place
-  el.style.order = (c.done && !c.running) ? (100+i) : i;
   const t=el.querySelector('.mtime');if(t)t.textContent=c.running?timerText(c):(c.done?doneLabel(c):fmt(c.remaining));
   const go=el.querySelector('[data-act="toggle"]');
-  if(go){go.textContent=c.running?'Pause':(c.elapsed>0?'Resume':'Start');go.disabled=false;}
-  const dn=el.querySelector('[data-act="done"]');if(dn)dn.textContent=c.done?'Undo':'Finish';
+  if(go){go.innerHTML=c.running?ICON.pause:ICON.play;go.setAttribute('aria-label',c.running?'Pause':(c.elapsed>0?'Resume':'Start'));go.disabled=false;}
+  const dn=el.querySelector('[data-act="done"]');if(dn){dn.innerHTML=c.done?ICON.undo:ICON.check;dn.setAttribute('aria-label',c.done?'Undo':'Finish');}
 }
-function refreshMhub(){
-  const done=state.cats.filter(c=>c.done).length;
-  document.getElementById('mHubCount').textContent=`${done}/${N()}`;
-  if(activeIdx>=0 && state.cats[activeIdx] && state.cats[activeIdx].running){
-    const c=state.cats[activeIdx];
-    mhub.classList.add('featured');
-    document.getElementById('mHubName').textContent=c.name;
-    document.getElementById('mHubTime').textContent=timerText(c);
-  }else{
-    mhub.classList.remove('featured');
-  }
-}
+let cfLastRun=-1;
 function refreshMobile(){
   state.cats.forEach((_,i)=>refreshMcard(i));
-  refreshMhub();
+  // when a timer NEWLY starts running, glide it to center
+  const run=state.cats.findIndex(c=>c.running);
+  if(run>=0 && run!==cfLastRun && run!==cfIndex){cfCenterOn(run);}
+  cfLastRun=run;
+  layoutCoverflow();
 }
 
 function refreshHub(){
-  const done=state.cats.filter(c=>c.done).length;
-  document.getElementById('hubCount').textContent=`${done}/${N()}`;
   if(activeIdx>=0 && state.cats[activeIdx] && state.cats[activeIdx].running){
     const c=state.cats[activeIdx];
     hub.classList.add('featured');
     document.getElementById('hubName').textContent=c.name;
     document.getElementById('hubTime').textContent=timerText(c);
+    document.getElementById('hubPause').innerHTML=ICON.pause;
+    document.getElementById('hubFin').innerHTML=ICON.check;
   }else{
     hub.classList.remove('featured');
   }
@@ -864,6 +967,7 @@ function refreshAll(){
   refreshHub();
   positionSpokes();
   refreshMobile();
+  applyTimeOfDay();   // keep the background/accent synced to the active timer's color
   const done=state.cats.filter(c=>c.done).length;
   document.getElementById('pfill').style.width=(N()?done/N()*100:0)+'%';
   document.getElementById('pcount').textContent=`${done} / ${N()} done`;
@@ -884,8 +988,10 @@ function toggle(i){
   const c=state.cats[i];
   if(c.running){
     // pause (also stops overtime recording on a done card)
+    const wasGoalMet = c.elapsed>=c.goal;
     c.running=false;c.lastTick=null;
     if(activeIdx===i)activeIdx=-1;
+    if(wasGoalMet) chime();   // always chime when stopping a timer that already met its goal
   }else{
     setActive(i);
     c.running=true;c.lastTick=Date.now();
@@ -895,13 +1001,23 @@ function toggle(i){
 }
 function finish(i){
   const c=state.cats[i];
-  c.done=!c.done;
+  // If it's already done (e.g. running in overtime), "Finish" means STOP & park it — not un-done it.
   if(c.done){
-    // mark done: stop the timer and park it (no forced overtime)
-    c.running=false;c.lastTick=null;if(activeIdx===i)activeIdx=-1;
-  }else{
+    if(c.running){
+      // overtime → close it out: stop the timer, keep it done, and chime
+      c.running=false;c.lastTick=null;if(activeIdx===i)activeIdx=-1;
+      chime();
+      save();refreshAll();return;
+    }
+    // already parked-done → this is an explicit "Undo"
+    c.done=false;
     if(state.allDone){state.allDone=null;removeTodayFromHist();}
+    save();refreshAll();checkComplete();return;
   }
+  // not yet done → mark done, stop the timer, park it. Chime only if the goal was met.
+  const goalMet = c.elapsed>=c.goal;
+  c.done=true;c.running=false;c.lastTick=null;if(activeIdx===i)activeIdx=-1;
+  if(goalMet) chime();
   save();refreshAll();checkComplete();
 }
 function checkComplete(){
@@ -927,7 +1043,7 @@ stage.addEventListener('blur',e=>{
   if(e.target.classList.contains('sname')){
     const i=+e.target.dataset.i;
     state.cats[i].name=e.target.textContent.trim()||state.cats[i].name||"Untitled";save();
-    if(activeIdx===i){refreshHub();refreshMhub();}
+    if(activeIdx===i){refreshHub();}
     if(mcardEls[i]){const n=mcardEls[i].querySelector('.mname');if(n)n.textContent=state.cats[i].name;}
   }
 },true);
@@ -935,26 +1051,64 @@ stage.addEventListener('keydown',e=>{
   if(e.target.classList.contains('sname')&&e.key==='Enter'){e.preventDefault();e.target.blur();}
 });
 
-/* ---- mobile gallery events (share toggle/finish/rename) ---- */
-mtrack.addEventListener('click',e=>{
+/* ---- mobile Cover Flow events (share toggle/finish/rename) ---- */
+cfTrack.addEventListener('click',e=>{
+  if(cfMoved){cfMoved=false;return;}   // ignore the click that ends a drag
+  const card=e.target.closest('.cf-card');if(!card)return;
+  const cardIdx=+card.dataset.i;
+  // tapping a peeking (non-center) card just brings it to center
+  if(!card.classList.contains('cf-center')){cfCenterOn(cardIdx);return;}
   const btn=e.target.closest('button');if(!btn)return;
   const i=+btn.dataset.i,act=btn.dataset.act;
   if(act==='toggle')toggle(i);
   else if(act==='done')finish(i);
 });
-mhub.querySelector('#mHubPause').addEventListener('click',()=>{if(activeIdx>=0)toggle(activeIdx);});
-mhub.querySelector('#mHubFin').addEventListener('click',()=>{if(activeIdx>=0)finish(activeIdx);});
-mtrack.addEventListener('blur',e=>{
+cfTrack.addEventListener('blur',e=>{
   if(e.target.classList.contains('mname')){
     const i=+e.target.dataset.i;
     state.cats[i].name=e.target.textContent.trim()||state.cats[i].name||"Untitled";save();
-    if(activeIdx===i)refreshMhub();
     if(spokeEls[i]){const n=spokeEls[i].querySelector('.sname');if(n)n.textContent=state.cats[i].name;}
   }
 },true);
-mtrack.addEventListener('keydown',e=>{
+cfTrack.addEventListener('keydown',e=>{
   if(e.target.classList.contains('mname')&&e.key==='Enter'){e.preventDefault();e.target.blur();}
 });
+cfDots.addEventListener('click',e=>{const d=e.target.closest('.cf-dot');if(d)cfCenterOn(+d.dataset.i);});
+
+/* continuous drag + momentum: card tracks finger; a fast flick throws across
+   multiple cards and decelerates to a snap (Cover Flow feel) */
+(function(){
+  let startX=null,lastX=0,lastT=0,dragging=false,vel=0,posAtStart=0;
+  const CARD_PX=200;   // px of finger travel ≈ one card step
+  const onStart=x=>{
+    cfStopAnim();clearTimeout(cfReturnTimer);
+    startX=x;lastX=x;lastT=performance.now();dragging=true;vel=0;posAtStart=cfPos;cfMoved=false;
+    coverflow.classList.add('cf-dragging');
+  };
+  const onMove=x=>{
+    if(!dragging||startX==null)return;
+    if(Math.abs(x-startX)>6)cfMoved=true;   // real drag → suppress the trailing click
+    cfPos = posAtStart - (x-startX)/CARD_PX;   // drag right → move to previous
+    const now=performance.now(),dt=Math.max(1,now-lastT);
+    vel = -(x-lastX)/CARD_PX / dt * 16;         // cards per frame (~16ms)
+    lastX=x;lastT=now;
+    layoutCoverflow();
+  };
+  const onEnd=()=>{
+    if(!dragging)return;dragging=false;startX=null;
+    coverflow.classList.remove('cf-dragging');
+    if(Math.abs(vel)>0.02) cfFling(vel);        // flick → inertia across multiple cards
+    else cfCenterOn(cfIndex);                    // gentle release → snap to nearest
+  };
+  coverflow.addEventListener('touchstart',e=>onStart(e.touches[0].clientX),{passive:true});
+  coverflow.addEventListener('touchmove',e=>onMove(e.touches[0].clientX),{passive:true});
+  coverflow.addEventListener('touchend',onEnd);
+  // mouse drag (desktop responsive testing)
+  coverflow.addEventListener('mousedown',e=>{onStart(e.clientX);e.preventDefault();});
+  window.addEventListener('mousemove',e=>{if(dragging)onMove(e.clientX);});
+  window.addEventListener('mouseup',onEnd);
+})();
+
 
 /* ---- per-second tick ---- */
 function tick(){
@@ -977,7 +1131,6 @@ function tick(){
       if(mc){const mt=mc.querySelector('.mtime');if(mt)mt.textContent=disp;}
       if(activeIdx===i){
         document.getElementById('hubTime').textContent=disp;
-        document.getElementById('mHubTime').textContent=disp;
       }
     }
   });
@@ -985,7 +1138,6 @@ function tick(){
     // reflect any newly-done cards and check full completion
     state.cats.forEach((c,i)=>{refreshSpoke(i);refreshMcard(i);});
     refreshHub();
-    refreshMhub();
     positionSpokes();
     checkComplete();
   }
@@ -1215,29 +1367,6 @@ setInterval(tick,250);
 setInterval(tickClock,1000);
 setInterval(()=>{applyTimeOfDay();if(typeof syncTodSlider==='function')syncTodSlider();},3*60*1000);
 window.addEventListener('beforeunload',save);
-
-/* ---- mobile gallery auto-scroll (slow drift, pause on touch, ping-pong) ---- */
-let mAuto=true,mDir=1,mResume,mPos=0;
-function mobileVisible(){return getComputedStyle(mstage).display!=='none';}
-function autoScroll(){
-  if(mAuto && mobileVisible()){
-    const max=mgallery.scrollWidth-mgallery.clientWidth;
-    if(max>4){
-      mPos += 0.45*mDir;
-      if(mPos>=max){mPos=max;mDir=-1;}
-      else if(mPos<=0){mPos=0;mDir=1;}
-      mgallery.scrollLeft=mPos;   // assign accumulated float so sub-pixel steps add up
-    }
-  }
-  requestAnimationFrame(autoScroll);
-}
-requestAnimationFrame(autoScroll);
-function pauseAuto(){mAuto=false;clearTimeout(mResume);}
-function resumeAuto(){clearTimeout(mResume);mResume=setTimeout(()=>{mPos=mgallery.scrollLeft;mAuto=true;},1800);}
-['touchstart','pointerdown','wheel'].forEach(ev=>mgallery.addEventListener(ev,pauseAuto,{passive:true}));
-['touchend','pointerup','mouseleave'].forEach(ev=>mgallery.addEventListener(ev,resumeAuto));
-// keep the float in sync if the user scrolls manually
-mgallery.addEventListener('scroll',()=>{if(!mAuto)mPos=mgallery.scrollLeft;},{passive:true});
 
 /* ---- PWA: register service worker for offline + installability ---- */
 if('serviceWorker' in navigator){
