@@ -44,6 +44,43 @@ h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.02em;line-height:.95}
 .sumcard .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:5px}
 .sumcard .v .unit{font-size:13px;font-weight:400;color:var(--ink-soft);margin-left:3px}
 
+/* section heading */
+.sec-title{font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-soft);font-weight:700;margin:32px 0 14px}
+
+/* streak banner */
+.streaks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+@media(max-width:520px){.streaks{grid-template-columns:1fr 1fr}}
+.streak{background:var(--paper);border:1px solid rgba(31,27,22,.08);border-radius:14px;
+  padding:16px 18px;box-shadow:0 4px 12px var(--shadow);display:flex;align-items:center;gap:14px}
+.streak .flame{font-size:30px;line-height:1}
+.streak .st-num{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;color:var(--accent)}
+.streak.full .st-num{color:var(--done)}
+.streak .st-lab{font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin-top:5px}
+.streak .st-sub{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;color:var(--ink-soft);margin-top:3px}
+
+/* heatmap */
+.heatwrap{background:var(--paper);border:1px solid rgba(31,27,22,.08);border-radius:14px;
+  padding:18px 20px;box-shadow:0 4px 12px var(--shadow);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.heatgrid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;width:max-content;margin:0 auto}
+.heatcell{width:13px;height:13px;border-radius:3px;background:rgba(31,27,22,.06)}
+.heatcell.l1{background:#e7d3a6}.heatcell.l2{background:#e8b04a}
+.heatcell.l3{background:#d68a3a}.heatcell.l4{background:var(--accent)}
+.heatcell.full{box-shadow:inset 0 0 0 1.5px var(--done)}
+.heatlegend{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:12px;
+  font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;color:var(--ink-soft);letter-spacing:.05em}
+.heatlegend .heatcell{width:11px;height:11px}
+
+/* personal bests */
+.bests{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.best{background:var(--paper);border:1px solid rgba(31,27,22,.08);border-radius:14px;
+  padding:15px 17px;box-shadow:0 4px 12px var(--shadow)}
+.best .b-lab{font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+.best .b-val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:6px;color:var(--accent)}
+.best .b-when{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;color:var(--ink-soft);margin-top:4px}
+
 .controls{display:flex;justify-content:flex-end;gap:10px;margin-bottom:16px}
 .controls button{font-family:"Helvetica Neue",Arial,sans-serif;cursor:pointer;font-size:11px;
   font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:8px 14px;border-radius:8px;
@@ -96,6 +133,26 @@ h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.02em;line-height:.95}
   </header>
 
   <div class="summary" id="summary"></div>
+
+  <div id="effort">
+    <div class="sec-title">Momentum</div>
+    <div class="streaks" id="streaks"></div>
+
+    <div class="sec-title">Effort calendar</div>
+    <div class="heatwrap">
+      <div class="heatgrid" id="heatgrid"></div>
+      <div class="heatlegend">Less
+        <span class="heatcell"></span><span class="heatcell l1"></span><span class="heatcell l2"></span>
+        <span class="heatcell l3"></span><span class="heatcell l4"></span>More
+      </div>
+    </div>
+
+    <div class="sec-title">Personal bests</div>
+    <div class="bests" id="bests"></div>
+
+    <div class="sec-title">Daily log</div>
+  </div>
+
   <div class="controls">
     <button id="exportBtn">Export CSV</button>
     <button id="clearBtn">Clear history</button>
@@ -113,6 +170,10 @@ const DURATION=60*60;
 function loadHist(){try{return JSON.parse(localStorage.getItem(HKEY))||[];}catch(e){return[];}}
 function prettyDate(d){
   try{return new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});}
+  catch(e){return d;}
+}
+function prettyShort(d){
+  try{return new Date(d+'T00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});}
   catch(e){return d;}
 }
 function fmtDur(sec){
@@ -138,24 +199,106 @@ const emptyEl=document.getElementById('empty');
 if(!hist.length){
   emptyEl.style.display='block';
   document.getElementById('summary').style.display='none';
+  document.getElementById('effort').style.display='none';
   document.querySelector('.controls').style.display='none';
 }else{
+  // ---- per-day aggregates (used by summary, streaks, heatmap, bests) ----
+  // build a map keyed by date so we can walk the calendar and detect gaps
+  function dayAgg(d){
+    const cats=normalizeCats(d);
+    const total=d.total||cats.length||7;
+    const done=d.done!=null?d.done:cats.filter(c=>c.done).length;
+    const spent=cats.reduce((s,c)=>s+c.spent,0);
+    const over=cats.reduce((s,c)=>s+Math.max(0,c.spent-c.goal),0);
+    return {date:d.date, total, done, spent, over, full:done>=total&&total>0};
+  }
+  const aggs=hist.map(dayAgg);                          // newest-first (hist order)
+  const byDate={}; aggs.forEach(a=>byDate[a.date]=a);
+
   // ---- summary ----
   let totalDays=hist.length, totalSpent=0, totalOver=0, totalDone=0, fullDays=0;
-  hist.forEach(d=>{
-    const cats=normalizeCats(d);
-    cats.forEach(c=>{totalSpent+=c.spent;totalOver+=Math.max(0,c.spent-c.goal);});
-    totalDone += (d.done||cats.filter(c=>c.done).length);
-    if((d.done||0) >= (d.total||7)) fullDays++;
-  });
+  aggs.forEach(a=>{totalSpent+=a.spent;totalOver+=a.over;totalDone+=a.done;if(a.full)fullDays++;});
   const sum=[
     ['Days logged', totalDays, ''],
     ['Total time', Math.round(totalSpent/3600), 'h'],
     ['Extra effort', Math.round(totalOver/3600), 'h'],
-    ['Full 7/7 days', fullDays, '']
+    ['Full days', fullDays, '']
   ];
   document.getElementById('summary').innerHTML=sum.map(([l,v,u])=>
     `<div class="sumcard"><div class="l">${l}</div><div class="v">${v}<span class="unit">${u}</span></div></div>`).join('');
+
+  // ---- streaks (consecutive calendar days) ----
+  function iso(dt){return dt.toLocaleDateString('en-CA');}
+  function addDays(dstr,n){const dt=new Date(dstr+'T00:00');dt.setDate(dt.getDate()+n);return iso(dt);}
+  // current streak: walk back from today (or yesterday) while each day has effort
+  function currentStreak(pred){
+    let n=0, cur=iso(new Date());
+    // allow the streak to be "alive" if today isn't logged yet but yesterday is
+    if(!(byDate[cur]&&pred(byDate[cur]))) cur=addDays(cur,-1);
+    while(byDate[cur]&&pred(byDate[cur])){n++;cur=addDays(cur,-1);}
+    return n;
+  }
+  // best streak: scan all logged dates sorted ascending
+  function bestStreak(pred){
+    const dates=aggs.filter(a=>pred(a)).map(a=>a.date).sort();
+    let best=0,run=0,prev=null;
+    dates.forEach(dstr=>{
+      if(prev && addDays(prev,1)===dstr)run++; else run=1;
+      if(run>best)best=run; prev=dstr;
+    });
+    return best;
+  }
+  const anyEffort=a=>a.spent>0;
+  const curAny=currentStreak(anyEffort), bestAny=bestStreak(anyEffort);
+  const curFull=currentStreak(a=>a.full), bestFull=bestStreak(a=>a.full);
+  document.getElementById('streaks').innerHTML=`
+    <div class="streak"><span class="flame">${curAny>0?'🔥':'·'}</span>
+      <div><div class="st-num">${curAny}</div><div class="st-lab">Current streak</div>
+      <div class="st-sub">day${curAny===1?'':'s'} of effort in a row</div></div></div>
+    <div class="streak full"><span class="flame">${curFull>0?'✅':'·'}</span>
+      <div><div class="st-num">${curFull}</div><div class="st-lab">Full-day streak</div>
+      <div class="st-sub">best ${bestFull} &middot; all timers done</div></div></div>`;
+
+  // ---- effort heatmap: last ~15 weeks, one column per week, rows Sun..Sat ----
+  (function(){
+    const grid=document.getElementById('heatgrid');
+    const WEEKS=15;
+    const today=new Date(); today.setHours(0,0,0,0);
+    // find the Sunday that starts the earliest visible week
+    const start=new Date(today); start.setDate(start.getDate()-today.getDay()-(WEEKS-1)*7);
+    // intensity thresholds by seconds of effort
+    const level=sec=>{const m=sec/60; if(m<=0)return 0; if(m<60)return 1; if(m<180)return 2; if(m<300)return 3; return 4;};
+    let cells='';
+    for(let w=0; w<WEEKS; w++){
+      for(let dow=0; dow<7; dow++){
+        const dt=new Date(start); dt.setDate(start.getDate()+w*7+dow);
+        if(dt>today){cells+=`<span class="heatcell" style="visibility:hidden"></span>`;continue;}
+        const a=byDate[iso(dt)];
+        const lv=a?level(a.spent):0;
+        const title=a?`${a.date}: ${fmtDur(a.spent)}${a.full?' · full day':''}`:iso(dt)+': no entry';
+        cells+=`<span class="heatcell${lv?' l'+lv:''}${a&&a.full?' full':''}" title="${title}"></span>`;
+      }
+    }
+    grid.innerHTML=cells;
+  })();
+
+  // ---- personal bests ----
+  (function(){
+    const withData=aggs.slice();
+    const maxBy=(f)=>withData.reduce((b,a)=>f(a)>f(b)?a:b, withData[0]);
+    const bestEffortDay = withData.length?maxBy(a=>a.spent):null;
+    const bestOverDay   = withData.length?maxBy(a=>a.over):null;
+    const cards=[
+      {l:'Longest streak', v:`${bestAny} day${bestAny===1?'':'s'}`, w:'of consecutive effort'},
+      {l:'Best day', v:bestEffortDay&&bestEffortDay.spent>0?fmtDur(bestEffortDay.spent):'—',
+        w:bestEffortDay&&bestEffortDay.spent>0?prettyShort(bestEffortDay.date):'no effort yet'},
+      {l:'Most overtime', v:bestOverDay&&bestOverDay.over>0?('+'+fmtDur(bestOverDay.over)):'—',
+        w:bestOverDay&&bestOverDay.over>0?prettyShort(bestOverDay.date):'none yet'},
+      {l:'Full days', v:fullDays, w:`best streak ${bestFull}`}
+    ];
+    document.getElementById('bests').innerHTML=cards.map(c=>
+      `<div class="best"><div class="b-lab">${c.l}</div><div class="b-val">${c.v}</div><div class="b-when">${c.w}</div></div>`).join('');
+  })();
 
   // ---- per-day cards ----
   daysEl.innerHTML=hist.map(d=>{
