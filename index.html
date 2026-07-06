@@ -288,7 +288,7 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
 /* carousel stage */
 .coverflow{position:relative;width:100%;height:400px;overflow:hidden;touch-action:pan-y;
   user-select:none;-webkit-user-select:none}
-.cf-track{position:absolute;inset:0}
+.cf-track{position:absolute;inset:0;transform:translateZ(0)}
 .cf-card{
   position:absolute;left:50%;top:50%;width:264px;min-height:264px;
   transform:translate(-50%,-50%);transform-origin:center center;
@@ -298,9 +298,15 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
   box-shadow:0 10px 30px rgba(40,30,20,.16);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
   transition:transform .45s cubic-bezier(.3,.8,.3,1),opacity .45s,border-color .4s,box-shadow .4s;
+  will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;
 }
 /* during drag/inertia the position is driven per-frame → no CSS tweening (avoids lag) */
 .cf-dragging .cf-card{transition:opacity .2s,border-color .4s,box-shadow .4s!important}
+/* PERF: while moving, drop the expensive backdrop-blur and freeze the glow
+   animations so the transform stays on the GPU and doesn't flicker/repaint */
+.cf-dragging .cf-card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.cf-dragging .mring,.cf-dragging .mglow{animation:none!important}
+.cf-dragging .mring{filter:none!important}
 .cf-card.cf-center{box-shadow:0 16px 44px rgba(40,30,20,.22)}
 .cf-card.cf-center.running,.cf-card.cf-center.overtime{border-color:var(--accent-soft);
   box-shadow:0 0 0 1.5px var(--accent-soft),0 18px 50px rgba(40,30,20,.24)}
@@ -727,7 +733,7 @@ body.night .tod-control .tod-lab,body.night .footer-note,body.night .version-not
     <button class="link" id="todAuto">Auto</button>
   </div>
 
-  <div class="version-note">v0.1.24 by @yillan_h</div>
+  <div class="version-note">v0.1.26 by @yillan_h</div>
 </div>
 
 <!-- Manage Timers modal -->
@@ -1086,15 +1092,15 @@ let cfAnimRAF=null, cfVel=0;
 function cfStopAnim(){if(cfAnimRAF){cancelAnimationFrame(cfAnimRAF);cfAnimRAF=null;}}
 function cfFling(v0){        // v0 in "cards per frame" units
   cfStopAnim();coverflow.classList.add('cf-dragging');
-  cfVel=Math.max(-2.2,Math.min(2.2,v0));   // cap so it doesn't rocket across everything
+  cfVel=Math.max(-2.6,Math.min(2.6,v0));   // cap so it doesn't rocket across everything
   const step=()=>{
     cfPos+=cfVel;
-    cfVel*=0.90;                            // friction
+    cfVel*=0.935;                           // friction (higher = glides further, less resistance)
     // when slow enough, ease into the nearest card and stop
-    if(Math.abs(cfVel)<0.012){
+    if(Math.abs(cfVel)<0.014){
       const target=Math.round(cfPos);
-      cfPos += (target-cfPos)*0.2;
-      if(Math.abs(target-cfPos)<0.002){cfPos=target;layoutCoverflow();cfStopAnim();
+      cfPos += (target-cfPos)*0.28;
+      if(Math.abs(target-cfPos)<0.003){cfPos=target;layoutCoverflow();cfStopAnim();
         coverflow.classList.remove('cf-dragging');
         cfIndex=((target%state.cats.length)+state.cats.length)%state.cats.length;
         scheduleReturnToActive();return;}
@@ -1109,8 +1115,8 @@ function cfCenterOn(i){cfStopAnim();coverflow.classList.add('cf-dragging');
   const n=state.cats.length;let d=i-((cfPos%n)+n)%n;
   if(d>n/2)d-=n; else if(d<-n/2)d+=n;
   cfVel=0;const target=cfPos+d;
-  const ease=()=>{cfPos+=(target-cfPos)*0.2;
-    if(Math.abs(target-cfPos)<0.003){cfPos=target;cfIndex=((i%n)+n)%n;layoutCoverflow();cfStopAnim();coverflow.classList.remove('cf-dragging');scheduleReturnToActive();return;}
+  const ease=()=>{cfPos+=(target-cfPos)*0.28;
+    if(Math.abs(target-cfPos)<0.004){cfPos=target;cfIndex=((i%n)+n)%n;layoutCoverflow();cfStopAnim();coverflow.classList.remove('cf-dragging');scheduleReturnToActive();return;}
     layoutCoverflow();cfAnimRAF=requestAnimationFrame(ease);};
   cfStopAnim();cfAnimRAF=requestAnimationFrame(ease);
 }
@@ -1302,7 +1308,7 @@ cfDots.addEventListener('click',e=>{const d=e.target.closest('.cf-dot');if(d)cfC
    multiple cards and decelerates to a snap (Cover Flow feel) */
 (function(){
   let startX=null,lastX=0,lastT=0,dragging=false,vel=0,posAtStart=0;
-  const CARD_PX=200;   // px of finger travel ≈ one card step
+  const CARD_PX=125;   // px of finger travel ≈ one card step (lower = lighter/quicker)
   const onStart=x=>{
     cfStopAnim();clearTimeout(cfReturnTimer);
     startX=x;lastX=x;lastT=performance.now();dragging=true;vel=0;posAtStart=cfPos;cfMoved=false;
@@ -1320,7 +1326,7 @@ cfDots.addEventListener('click',e=>{const d=e.target.closest('.cf-dot');if(d)cfC
   const onEnd=()=>{
     if(!dragging)return;dragging=false;startX=null;
     coverflow.classList.remove('cf-dragging');
-    if(Math.abs(vel)>0.02) cfFling(vel);        // flick → inertia across multiple cards
+    if(Math.abs(vel)>0.012) cfFling(vel);       // flick → inertia across multiple cards
     else cfCenterOn(cfIndex);                    // gentle release → snap to nearest
   };
   coverflow.addEventListener('touchstart',e=>onStart(e.touches[0].clientX),{passive:true});
