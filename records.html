@@ -197,7 +197,7 @@ h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.02em;line-height:.95}
 
   <div class="controls">
     <button id="exportBtn">Export CSV</button>
-    <input type="file" id="restoreFile" accept="application/json,.json" style="display:none">
+    <input type="file" id="restoreFile" accept=".json,.csv,application/json,text/csv" style="display:none">
   </div>
   <div class="sec-title daily-log-title">Daily log <span class="log-hint">swipe →</span></div>
   <div id="days"></div>
@@ -411,30 +411,86 @@ if(!hist.length){
 
 const SKEY="sevenHours.v5";
 
-// ---- restore: read a backup JSON file and write it back into localStorage ----
+// ---- restore: read a backup JSON file, or re-import an exported CSV ----
 document.getElementById('restoreBtn')?.addEventListener('click',()=>{
   document.getElementById('restoreFile').click();
 });
+// parse one CSV line into fields, honouring "quoted, commas" and "" escapes
+function parseCsvLine(line){
+  const out=[]; let cur='', inQ=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(inQ){
+      if(ch==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else inQ=false; }
+      else cur+=ch;
+    }else{
+      if(ch==='"')inQ=true;
+      else if(ch===',')  {out.push(cur);cur='';}
+      else cur+=ch;
+    }
+  }
+  out.push(cur); return out;
+}
+// rebuild the history array from an exported CSV (one row per category per day)
+function historyFromCsv(text){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim().length);
+  if(!lines.length) return null;
+  const header=parseCsvLine(lines[0]).map(h=>h.trim().toLowerCase());
+  const ix=name=>header.indexOf(name);
+  const iDate=ix('date'), iCat=ix('category'), iGoal=ix('goal_minutes'), iSpent=ix('minutes_spent');
+  if(iDate<0||iCat<0||iGoal<0||iSpent<0) return null;   // not our CSV
+  const iStart=ix('first_start'), iAll=ix('all_complete'), iFin=ix('finished');
+  const byDate={};
+  for(let r=1;r<lines.length;r++){
+    const f=parseCsvLine(lines[r]); if(f.length<4)continue;
+    const date=f[iDate].trim(); if(!date)continue;
+    const goal=Math.round((parseFloat(f[iGoal])||0)*60);
+    const spent=Math.round((parseFloat(f[iSpent])||0)*60);
+    const done=(f[iFin]||'').trim().toLowerCase()==='yes';
+    if(!byDate[date]) byDate[date]={date, firstStart:(iStart>=0?f[iStart].trim():'')||null,
+      allDone:(iAll>=0?f[iAll].trim():'')||null, cats:[], loggedAt:new Date().toISOString()};
+    byDate[date].cats.push({name:f[iCat], goal:goal||3600, spent, done});
+  }
+  const arr=Object.values(byDate).map(d=>{
+    d.total=d.cats.length;
+    d.done=d.cats.filter(c=>c.done).length;
+    return d;
+  });
+  // newest first, matching how the app stores history
+  arr.sort((a,b)=>a.date<b.date?1:-1);
+  return arr;
+}
 document.getElementById('restoreFile')?.addEventListener('change',e=>{
   const file=e.target.files&&e.target.files[0];
   if(!file)return;
+  const isCsv=/\.csv$/i.test(file.name) || file.type==='text/csv';
   const reader=new FileReader();
   reader.onload=()=>{
-    let payload;
-    try{payload=JSON.parse(reader.result);}
-    catch(err){alert('Could not read that file — it is not a valid Seven Hours backup.');return;}
-    const data=payload&&payload.data;
-    if(!data || (data['sevenHours.history.v2']==null && data['sevenHours.v5']==null)){
-      alert('That file does not contain Seven Hours records.');return;
+    const text=reader.result;
+    let histData=null, stateData=null;   // strings to write into localStorage
+    if(isCsv){
+      const arr=historyFromCsv(text);
+      if(!arr || !arr.length){alert('Could not read that CSV — it does not look like a Seven Hours export.');return;}
+      histData=JSON.stringify(arr);
+    }else{
+      let payload;
+      try{payload=JSON.parse(text);}
+      catch(err){alert('Could not read that file — choose a Seven Hours CSV or backup file.');return;}
+      const data=payload&&payload.data;
+      if(!data || (data['sevenHours.history.v2']==null && data['sevenHours.v5']==null)){
+        alert('That file does not contain Seven Hours records.');return;
+      }
+      histData=data['sevenHours.history.v2']!=null?data['sevenHours.history.v2']:null;
+      stateData=data['sevenHours.v5']!=null?data['sevenHours.v5']:null;
     }
     const existing=loadHist();
     const warn = existing.length
-      ? `Restoring will REPLACE the ${existing.length} day(s) currently on this device with the backup. Continue?`
-      : 'Restore records from this backup file?';
+      ? `Restoring will REPLACE the ${existing.length} day(s) currently on this device. Continue?`
+      : 'Restore records from this file?';
     if(!confirm(warn))return;
     try{
-      if(data['sevenHours.history.v2']!=null) localStorage.setItem(HKEY, data['sevenHours.history.v2']);
-      if(data['sevenHours.v5']!=null)         localStorage.setItem(SKEY, data['sevenHours.v5']);
+      if(histData!=null)  localStorage.setItem(HKEY, histData);
+      if(stateData!=null) localStorage.setItem(SKEY, stateData);
     }catch(err){alert('Restore failed while writing data.');return;}
     alert('Records restored. Reloading…');
     location.reload();
