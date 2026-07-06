@@ -414,6 +414,7 @@ body.night .cf-dot{background:rgba(255,255,255,.25)}
   .history{order:5}
   .footer-note{order:6}
   .tod-control{order:7}
+  .version-note{order:8}
   /* compact one-row strip with short labels */
   .strip{grid-template-columns:1fr 1fr 1fr;margin:16px 0 0}
   .stat{padding:8px 6px;gap:3px;align-items:center;text-align:center}
@@ -486,6 +487,8 @@ body.night .cf-dot{background:rgba(255,255,255,.25)}
 
 .footer-note{font-family:"Helvetica Neue",Arial,sans-serif;text-align:center;margin-top:28px;
   font-size:12px;letter-spacing:.05em;color:var(--ink-soft)}
+.version-note{font-family:"Helvetica Neue",Arial,sans-serif;text-align:center;margin-top:20px;
+  font-size:10px;letter-spacing:.08em;color:var(--ink-soft);opacity:.55}
 .link{color:var(--accent);text-decoration:underline;cursor:pointer;margin:0 4px}
 /* background time-of-day control: slider + auto reset */
 .tod-control{display:flex;align-items:center;justify-content:center;gap:12px;max-width:420px;
@@ -498,7 +501,7 @@ body.night .cf-dot{background:rgba(255,255,255,.25)}
 #todSlider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
   background:var(--paper);border:2px solid var(--ink);margin-top:-6px;box-shadow:0 2px 5px rgba(40,30,20,.3)}
 #todSlider::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
-body.night .tod-control .tod-lab,body.night .footer-note{color:rgba(255,255,255,.55)}
+body.night .tod-control .tod-lab,body.night .footer-note,body.night .version-note{color:rgba(255,255,255,.55)}
 
 /* two-button row under the cards */
 .end-day-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -723,6 +726,8 @@ body.night .tod-control .tod-lab,body.night .footer-note{color:rgba(255,255,255,
     <input type="range" id="todSlider" min="0" max="24" step="0.05" value="12">
     <button class="link" id="todAuto">Auto</button>
   </div>
+
+  <div class="version-note">v0.1.23 by @yillan_h</div>
 </div>
 
 <!-- Manage Timers modal -->

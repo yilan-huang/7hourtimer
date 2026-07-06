@@ -60,17 +60,43 @@ h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.02em;line-height:.95}
   text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin-top:5px}
 .streak .st-sub{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;color:var(--ink-soft);margin-top:3px}
 
-/* heatmap */
+/* monthly effort calendar — one month shown, scroll vertically through months */
 .heatwrap{background:var(--paper);border:1px solid rgba(31,27,22,.08);border-radius:14px;
-  padding:18px 20px;box-shadow:0 4px 12px var(--shadow);overflow-x:auto;-webkit-overflow-scrolling:touch}
-.heatgrid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;width:max-content;margin:0 auto}
-.heatcell{width:13px;height:13px;border-radius:3px;background:rgba(31,27,22,.06)}
-.heatcell.l1{background:#e7d3a6}.heatcell.l2{background:#e8b04a}
-.heatcell.l3{background:#d68a3a}.heatcell.l4{background:var(--accent)}
-.heatcell.full{box-shadow:inset 0 0 0 1.5px var(--done)}
-.heatlegend{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:12px;
-  font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;color:var(--ink-soft);letter-spacing:.05em}
-.heatlegend .heatcell{width:11px;height:11px}
+  padding:18px 20px;box-shadow:0 4px 12px var(--shadow)}
+.cal-scroll{height:340px;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;
+  -webkit-overflow-scrolling:touch;
+  -webkit-mask:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);
+          mask:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%)}
+.cal-month{scroll-snap-align:center;padding:14px 0;width:100%;max-width:460px;margin:0 auto}
+.cal-mlabel{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-soft);font-weight:600;text-align:center;margin-bottom:10px;opacity:.7}
+.cal-wd{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px}
+.cal-wd span{font-family:"Helvetica Neue",Arial,sans-serif;font-size:9px;color:var(--ink-soft);
+  text-align:center;opacity:.4;letter-spacing:.02em}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:38px;gap:3px}
+.cal-cell{position:relative;display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-start;gap:2px;padding-top:3px}
+.cal-cell.empty{visibility:hidden}
+.cal-num{font-family:"Helvetica Neue",Arial,sans-serif;
+  font-size:8px;color:var(--ink-soft);opacity:.4;font-style:normal;line-height:1}
+/* dot centered under the day number */
+.cal-dot-wrap{flex:1;display:grid;place-items:center;width:100%}
+/* the dot: size = time logged (set inline), colour = share of daily goal met */
+.cal-dot{display:block;border-radius:4px;transition:transform .15s}
+.cal-dot.none{width:4px;height:4px;border-radius:50%;background:rgba(31,27,22,.12)}
+.cal-dot.g0{background:rgba(31,27,22,.10)}
+.cal-dot.g1{background:#f0e3c4}
+.cal-dot.g2{background:#e9c983}
+.cal-dot.g3{background:#e3a94e}
+.cal-dot.g4{background:#d6822f}
+.cal-dot.g5{background:var(--accent)}
+.cal-dot.full{box-shadow:0 0 0 1.5px var(--paper),0 0 0 3px var(--done)}
+.callegend{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px;flex-wrap:wrap;
+  font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;color:var(--ink-soft);letter-spacing:.04em}
+.callegend .cl-part{display:flex;align-items:center;gap:5px}
+.callegend .cl-label{opacity:.75}
+.callegend .cal-dot{width:11px;height:11px}
+.callegend .cl-size .cal-dot{align-self:center}
 
 /* personal bests */
 .bests{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
@@ -81,15 +107,24 @@ h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.02em;line-height:.95}
 .best .b-val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:6px;color:var(--accent)}
 .best .b-when{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;color:var(--ink-soft);margin-top:4px}
 
-.controls{display:flex;justify-content:flex-end;gap:10px;margin-bottom:16px}
+.controls{display:flex;justify-content:flex-end;gap:10px;margin:22px 0 16px;flex-wrap:wrap}
 .controls button{font-family:"Helvetica Neue",Arial,sans-serif;cursor:pointer;font-size:11px;
   font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:8px 14px;border-radius:8px;
   border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);transition:color .15s,border-color .15s}
 .controls button:hover{color:var(--accent);border-color:var(--accent)}
 
-/* per-day cards */
-.day{background:var(--paper);border:1px solid rgba(31,27,22,.08);border-radius:14px;
-  padding:20px 22px;margin-bottom:16px;box-shadow:0 5px 16px var(--shadow)}
+/* per-day cards — horizontal scrolling gallery (a stack of records) */
+.daily-log-title{display:flex;align-items:baseline;gap:10px}
+.log-hint{font-size:9px;letter-spacing:.1em;opacity:.5;font-weight:600}
+#days{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 14px;
+  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+  scrollbar-width:thin}
+#days::-webkit-scrollbar{height:7px}
+#days::-webkit-scrollbar-thumb{background:rgba(31,27,22,.18);border-radius:20px}
+.day{flex:0 0 300px;max-width:300px;scroll-snap-align:center;
+  background:var(--paper);border:1px solid rgba(31,27,22,.08);border-radius:14px;
+  padding:20px 22px;box-shadow:0 5px 16px var(--shadow);align-self:stretch}
+@media(max-width:520px){.day{flex-basis:82vw;max-width:82vw}}
 .day-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;
   margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .day-date{font-size:20px;font-weight:700;letter-spacing:-.01em}
@@ -119,7 +154,11 @@ h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.02em;line-height:.95}
   text-align:center;padding:50px 20px;font-size:15px;line-height:1.7}
 .empty a{color:var(--accent)}
 .footer{font-family:"Helvetica Neue",Arial,sans-serif;text-align:center;font-size:11px;
-  color:var(--ink-soft);margin-top:30px;letter-spacing:.04em}
+  color:var(--ink-soft);margin-top:30px;letter-spacing:.04em;line-height:1.9}
+.foot-link{cursor:pointer;text-decoration:underline;text-underline-offset:2px;color:var(--ink-soft);
+  transition:color .15s;margin:0 2px}
+.foot-link:hover{color:var(--accent)}
+.foot-danger:hover{color:#b5432f}
 </style>
 </head>
 <body>
@@ -140,28 +179,36 @@ h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.02em;line-height:.95}
 
     <div class="sec-title">Effort calendar</div>
     <div class="heatwrap">
-      <div class="heatgrid" id="heatgrid"></div>
-      <div class="heatlegend">Less
-        <span class="heatcell"></span><span class="heatcell l1"></span><span class="heatcell l2"></span>
-        <span class="heatcell l3"></span><span class="heatcell l4"></span>More
+      <div class="cal-scroll" id="calScroll"></div>
+      <div class="callegend">
+        <span class="cl-part"><span class="cl-label">Goal met</span>
+          <i class="cal-dot g1"></i><i class="cal-dot g2"></i><i class="cal-dot g3"></i><i class="cal-dot g4"></i><i class="cal-dot g5"></i>
+        </span>
+        <span class="cl-part cl-size"><span class="cl-label">Bigger = more time</span>
+          <i class="cal-dot g3" style="width:8px;height:8px"></i><i class="cal-dot g3" style="width:12px;height:12px"></i><i class="cal-dot g3" style="width:16px;height:16px"></i>
+        </span>
+        <span class="cl-part"><i class="cal-dot g4 full"></i><span class="cl-label">Full day</span></span>
       </div>
     </div>
 
     <div class="sec-title">Personal bests</div>
     <div class="bests" id="bests"></div>
-
-    <div class="sec-title">Daily log</div>
   </div>
 
   <div class="controls">
     <button id="exportBtn">Export CSV</button>
-    <button id="clearBtn">Clear history</button>
+    <input type="file" id="restoreFile" accept="application/json,.json" style="display:none">
   </div>
+  <div class="sec-title daily-log-title">Daily log <span class="log-hint">swipe →</span></div>
   <div id="days"></div>
   <div class="empty" id="empty" style="display:none">
     No days logged yet.<br>Finish a day in the <a href="index.html">timer</a> and it will appear here.
   </div>
-  <div class="footer">Stored on this device &middot; export regularly to keep a backup</div>
+  <div class="footer">
+    Stored on this device.
+    <span class="foot-link" id="restoreBtn">Restore</span> ·
+    <span class="foot-link foot-danger" id="clearBtn">Clear history</span>
+  </div>
 </div>
 
 <script>
@@ -201,6 +248,7 @@ if(!hist.length){
   document.getElementById('summary').style.display='none';
   document.getElementById('effort').style.display='none';
   document.querySelector('.controls').style.display='none';
+  document.querySelector('.daily-log-title').style.display='none';
 }else{
   // ---- per-day aggregates (used by summary, streaks, heatmap, bests) ----
   // build a map keyed by date so we can walk the calendar and detect gaps
@@ -210,7 +258,10 @@ if(!hist.length){
     const done=d.done!=null?d.done:cats.filter(c=>c.done).length;
     const spent=cats.reduce((s,c)=>s+c.spent,0);
     const over=cats.reduce((s,c)=>s+Math.max(0,c.spent-c.goal),0);
-    return {date:d.date, total, done, spent, over, full:done>=total&&total>0};
+    const goal=cats.reduce((s,c)=>s+c.goal,0);              // total daily goal (sec)
+    const metSec=cats.reduce((s,c)=>s+Math.min(c.spent,c.goal),0); // effort toward goal (capped)
+    const metPct=goal?Math.min(1,metSec/goal):0;            // 0..1 share of daily goal met
+    return {date:d.date, total, done, spent, over, goal, metPct, full:done>=total&&total>0};
   }
   const aggs=hist.map(dayAgg);                          // newest-first (hist order)
   const byDate={}; aggs.forEach(a=>byDate[a.date]=a);
@@ -259,27 +310,51 @@ if(!hist.length){
       <div><div class="st-num">${curFull}</div><div class="st-lab">Full-day streak</div>
       <div class="st-sub">best ${bestFull} &middot; all timers done</div></div></div>`;
 
-  // ---- effort heatmap: last ~15 weeks, one column per week, rows Sun..Sat ----
+  // ---- monthly effort calendar (one month in view, scroll up/down through months) ----
+  // colour = share of the daily GOAL met; square SIZE = total time logged that day
   (function(){
-    const grid=document.getElementById('heatgrid');
-    const WEEKS=15;
+    const scroll=document.getElementById('calScroll');
     const today=new Date(); today.setHours(0,0,0,0);
-    // find the Sunday that starts the earliest visible week
-    const start=new Date(today); start.setDate(start.getDate()-today.getDay()-(WEEKS-1)*7);
-    // intensity thresholds by seconds of effort
-    const level=sec=>{const m=sec/60; if(m<=0)return 0; if(m<60)return 1; if(m<180)return 2; if(m<300)return 3; return 4;};
-    let cells='';
-    for(let w=0; w<WEEKS; w++){
-      for(let dow=0; dow<7; dow++){
-        const dt=new Date(start); dt.setDate(start.getDate()+w*7+dow);
-        if(dt>today){cells+=`<span class="heatcell" style="visibility:hidden"></span>`;continue;}
+    const BACK=24, FWD=1;                  // render this many months back / forward
+    const tone=p=>{ if(p<=0)return 'g0'; if(p<0.25)return 'g1'; if(p<0.5)return 'g2';
+                    if(p<0.75)return 'g3'; if(p<1)return 'g4'; return 'g5'; };
+    const sizeFor=sec=>{ const m=sec/60; if(m<=0)return 0;
+      return Math.max(6, Math.min(16, 6 + Math.sqrt(m)*1.1)); };
+    const WD=['S','M','T','W','T','F','S'];
+    const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    function monthHtml(y,m,isCurrent){
+      const daysInMonth=new Date(y,m+1,0).getDate();
+      const lead=new Date(y,m,1).getDay();
+      let cells='';
+      for(let i=0;i<lead;i++)cells+=`<span class="cal-cell empty"></span>`;
+      for(let d=1; d<=daysInMonth; d++){
+        const dt=new Date(y,m,d);
+        if(dt>today){cells+=`<span class="cal-cell"><i class="cal-num">${d}</i><span class="cal-dot-wrap"></span></span>`;continue;}
         const a=byDate[iso(dt)];
-        const lv=a?level(a.spent):0;
-        const title=a?`${a.date}: ${fmtDur(a.spent)}${a.full?' · full day':''}`:iso(dt)+': no entry';
-        cells+=`<span class="heatcell${lv?' l'+lv:''}${a&&a.full?' full':''}" title="${title}"></span>`;
+        const pct=a?a.metPct:0, sz=a?sizeFor(a.spent):0, full=a&&a.full;
+        const title=a?`${a.date}: ${fmtDur(a.spent)} · ${Math.round(pct*100)}% of goal${full?' · full day':''}`:iso(dt)+': no entry';
+        const dot = sz>0
+          ? `<i class="cal-dot ${tone(pct)}${full?' full':''}" style="width:${sz}px;height:${sz}px" title="${title}"></i>`
+          : `<i class="cal-dot none" title="${title}"></i>`;
+        cells+=`<span class="cal-cell"><i class="cal-num">${d}</i><span class="cal-dot-wrap">${dot}</span></span>`;
       }
+      return `<div class="cal-month"${isCurrent?' data-current="1"':''}>
+        <div class="cal-mlabel">${MON[m]} ${y}</div>
+        <div class="cal-wd">${WD.map(w=>`<span>${w}</span>`).join('')}</div>
+        <div class="cal-grid">${cells}</div>
+      </div>`;
     }
-    grid.innerHTML=cells;
+    let html='';
+    for(let mi=BACK; mi>=-FWD; mi--){
+      const dt=new Date(today.getFullYear(), today.getMonth()-mi, 1);
+      html+=monthHtml(dt.getFullYear(), dt.getMonth(), mi===0);
+    }
+    scroll.innerHTML=html;
+    // start centered on the current month
+    const cur=scroll.querySelector('[data-current="1"]');
+    if(cur){cur.scrollIntoView({block:'center'});
+      // scrollIntoView can nudge the page; keep the window where it was
+      scroll.scrollTop = cur.offsetTop - (scroll.clientHeight-cur.clientHeight)/2;}
   })();
 
   // ---- personal bests ----
@@ -333,6 +408,40 @@ if(!hist.length){
     </div>`;
   }).join('');
 }
+
+const SKEY="sevenHours.v5";
+
+// ---- restore: read a backup JSON file and write it back into localStorage ----
+document.getElementById('restoreBtn')?.addEventListener('click',()=>{
+  document.getElementById('restoreFile').click();
+});
+document.getElementById('restoreFile')?.addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    let payload;
+    try{payload=JSON.parse(reader.result);}
+    catch(err){alert('Could not read that file — it is not a valid Seven Hours backup.');return;}
+    const data=payload&&payload.data;
+    if(!data || (data['sevenHours.history.v2']==null && data['sevenHours.v5']==null)){
+      alert('That file does not contain Seven Hours records.');return;
+    }
+    const existing=loadHist();
+    const warn = existing.length
+      ? `Restoring will REPLACE the ${existing.length} day(s) currently on this device with the backup. Continue?`
+      : 'Restore records from this backup file?';
+    if(!confirm(warn))return;
+    try{
+      if(data['sevenHours.history.v2']!=null) localStorage.setItem(HKEY, data['sevenHours.history.v2']);
+      if(data['sevenHours.v5']!=null)         localStorage.setItem(SKEY, data['sevenHours.v5']);
+    }catch(err){alert('Restore failed while writing data.');return;}
+    alert('Records restored. Reloading…');
+    location.reload();
+  };
+  reader.readAsText(file);
+  e.target.value='';   // allow re-selecting the same file later
+});
 
 // ---- export CSV (detailed: one row per category per day) ----
 document.getElementById('exportBtn')?.addEventListener('click',()=>{
