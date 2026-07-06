@@ -436,11 +436,12 @@ body.night .cf-dot{background:rgba(255,255,255,.25)}
   .stage{max-width:440px}
   .spoke{width:104px;height:104px;margin-left:-52px;margin-top:-52px;padding:9px 7px}
   .spoke .sname{font-size:11px}.spoke .stime{font-size:15px}
-  /* record table: tighten so it fits a phone width */
-  .history{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .htable th,.htable td{padding:8px 7px;font-size:11px}
-  .htable th{font-size:9px;letter-spacing:.08em}
-  .hbar i{width:7px;height:7px}
+  /* record table: fit the full phone width, no horizontal scroll */
+  .history{overflow-x:hidden}
+  .htable{table-layout:fixed;width:100%}
+  .htable th,.htable td{padding:8px 4px;font-size:11px;word-break:break-word}
+  .htable th{font-size:9px;letter-spacing:.04em}
+  .hbar i{width:6px;height:6px}
 }
 
 /* finish & start new day — subtle filled pill below the cards */
@@ -622,11 +623,11 @@ body.night .tod-control .tod-lab,body.night .footer-note,body.night .version-not
 .burst.show{animation:burst-pop 1.9s cubic-bezier(.2,.8,.3,1) forwards}
 .burst .b-icon{font-size:clamp(52px,14vw,96px);line-height:1;display:block;
   filter:drop-shadow(0 4px 22px rgba(0,0,0,.4))}
-.burst .b-word{font-family:"Helvetica Neue",Arial,sans-serif;font-weight:700;
+.burst .b-word{display:block;font-family:"Helvetica Neue",Arial,sans-serif;font-weight:700;
   letter-spacing:.14em;text-transform:uppercase;font-size:clamp(14px,3.6vw,18px);margin-top:10px;
   color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.5)}
-.burst .b-sub{font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;letter-spacing:.05em;
-  color:rgba(255,255,255,.85);margin-top:5px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.burst .b-sub{display:block;font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;letter-spacing:.05em;
+  color:rgba(255,255,255,.85);margin-top:5px;text-shadow:0 1px 8px rgba(0,0,0,.5);line-height:1.4}
 .burst.finish .b-icon{color:#7ad39a}
 .burst.overtime .b-icon{color:#ffc45e}
 @keyframes burst-pop{
@@ -733,7 +734,7 @@ body.night .tod-control .tod-lab,body.night .footer-note,body.night .version-not
     <button class="link" id="todAuto">Auto</button>
   </div>
 
-  <div class="version-note">v0.1.26 by @yillan_h</div>
+  <div class="version-note">v0.1.29 by @yillan_h</div>
 </div>
 
 <!-- Manage Timers modal -->
@@ -1020,7 +1021,9 @@ function refreshSpoke(i){
   const t=sp.querySelector('.stime');if(t)t.textContent=c.running?timerText(c):(c.done?doneLabel(c):fmt(c.remaining));
   const go=sp.querySelector('[data-act="toggle"]');
   if(go){go.innerHTML=c.running?ICON.pause:ICON.play;go.setAttribute('aria-label',c.running?'Pause':(c.elapsed>0?'Resume':'Start'));go.disabled=false;}
-  const dn=sp.querySelector('[data-act="done"]');if(dn){dn.innerHTML=c.done?ICON.undo:ICON.check;dn.setAttribute('aria-label',c.done?'Undo':'Finish');}
+  const dn=sp.querySelector('[data-act="done"]');
+  if(dn){const parked=c.done&&!c.running;
+    dn.innerHTML=parked?ICON.undo:ICON.check;dn.setAttribute('aria-label',parked?'Undo':'Finish');}
 }
 
 /* ---- mobile Cover Flow carousel (mirrors the same state) ---- */
@@ -1141,10 +1144,12 @@ function refreshMcard(i){
   el.style.setProperty('--prog', prog);
   const ring=el.querySelector('.mring');
   if(ring)ring.style.setProperty('--prog', prog);
-  const t=el.querySelector('.mtime');if(t)t.textContent=c.running?timerText(c):(c.done?doneLabel(c):fmt(c.remaining));
+  const t=el.querySelector('.mtime');if(t)t.textContent=c.running?timerText(c):(c.done?doneLabel(c):(c.elapsed>0?timerText(c):fmt(c.remaining)));
   const go=el.querySelector('[data-act="toggle"]');
   if(go){go.innerHTML=c.running?ICON.pause:ICON.play;go.setAttribute('aria-label',c.running?'Pause':(c.elapsed>0?'Resume':'Start'));go.disabled=false;}
-  const dn=el.querySelector('[data-act="done"]');if(dn){dn.innerHTML=c.done?ICON.undo:ICON.check;dn.setAttribute('aria-label',c.done?'Undo':'Finish');}
+  const dn=el.querySelector('[data-act="done"]');
+  if(dn){const parked=c.done&&!c.running;   // Undo only when finished & stopped; else Finish tick
+    dn.innerHTML=parked?ICON.undo:ICON.check;dn.setAttribute('aria-label',parked?'Undo':'Finish');}
 }
 let cfLastRun=-1;
 function refreshMobile(){
@@ -1454,7 +1459,7 @@ function celebrateOvertime(c){
   chimeOvertime();vibrate([30,40,30]);
   popConfetti(['#e0952f','#f0d27a','#ffd76b','#e8a08a','#fff3c4'],60);
   const extra=c?goalLabel(Math.max(0,c.elapsed-c.goal)):'';
-  showBurst('overtime','★','Overachiever', extra?('+'+extra+' past goal'):'');
+  showBurst('overtime','★','Overachiever', extra?('+'+extra+'<br>past goal'):'');
 }
 
 /* ---- celebrate ---- */
