@@ -1,5 +1,5 @@
 /* Seven Hours — service worker (offline caching + ongoing timer notification) */
-const CACHE = 'seven-hours-v0.2.1-dbg';
+const CACHE = 'seven-hours-v0.2.1-dbg2';
 const ASSETS = [
   './',
   './index.html',
@@ -83,9 +83,10 @@ async function showActive(d, opts){
       requireInteraction: true,          // persist in the drawer (Android "ongoing" feel)
       vibrate: opts.alert ? [120,60,120] : undefined,
       data: { i: d.i, kind: 'active' },
+      // single action only — some Androids (OxygenOS) mislabel multiple action
+      // buttons with the same id; one button + body-tap keeps it unambiguous
       actions: [
-        { action: 'pause',  title: 'Pause'  },
-        { action: 'finish', title: 'Finish' }
+        { action: 'pause', title: 'Pause' }
       ]
     });
   } catch (e) { /* notifications may be disabled */ }
