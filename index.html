@@ -783,6 +783,7 @@ body.night .tod-control .tod-lab,body.night .footer-note,body.night .version-not
   </div>
 
   <div class="version-note">v0.2.1 by @yillan_h</div>
+  <div class="version-note" id="notifDebug" style="opacity:.8"></div>
 </div>
 
 <!-- Manage Timers modal -->
@@ -1971,10 +1972,12 @@ function pushTimerNotification(){
 }
 
 // receive Pause/Finish (or open) tapped on the notification
+function notifDebug(t){const el=document.getElementById('notifDebug');if(el)el.textContent='notif: '+t+' @'+new Date().toLocaleTimeString();}
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',e=>{
     const m=e.data||{};
     if(m.type!=='notif-action') return;
+    notifDebug('msg action='+JSON.stringify(m.action)+' i='+m.i);
     const i = (typeof m.i==='number' && state.cats[m.i]) ? m.i : state.cats.findIndex(c=>c.running);
     if(i<0) return;
     if(m.action==='pause'){ pauseTimer(i); }
@@ -1987,6 +1990,7 @@ window.addEventListener('load',()=>{
   const h=location.hash||'';
   const mAct=h.match(/act=(\w+)/), mI=h.match(/i=(\d+)/);
   if(mAct){
+    notifDebug('hash act='+mAct[1]+' i='+(mI?mI[1]:'?'));
     const i=mI?+mI[1]:state.cats.findIndex(c=>c.running);
     if(i>=0 && state.cats[i]){
       if(mAct[1]==='pause'&&state.cats[i].running) pauseTimer(i);
