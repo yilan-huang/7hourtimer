@@ -1322,6 +1322,14 @@ function toggle(i){
   save();refreshAll();
   pushTimerNotification();
 }
+// pure pause from the notification: stop the clock only — never mark done, never celebrate
+function pauseTimer(i){
+  const c=state.cats[i]; if(!c||!c.running) return;
+  c.running=false;c.lastTick=null;
+  if(activeIdx===i)activeIdx=-1;
+  runStretchStart=0;
+  save();refreshAll();pushTimerNotification();
+}
 function finish(i){
   const c=state.cats[i];
   // If it's already done (e.g. running in overtime), "Finish" means STOP & park it — not un-done it.
@@ -1467,9 +1475,14 @@ function tick(){
     positionSpokes();
     refreshProgress();
     checkComplete();
+    // refresh the ongoing notification only when the running timer crosses a whole minute
+    const ri=state.cats.findIndex(c=>c.running);
+    const curMin = ri>=0 ? Math.floor(state.cats[ri].elapsed/60) : -1;
+    if(curMin!==lastNotifMin){ lastNotifMin=curMin; pushTimerNotification(); }
   }
   checkPomodoro(now);
 }
+let lastNotifMin=-1;
 
 /* ---- in-app Pomodoro nudge: every 45 min of a continuous running stretch ---- */
 const POMODORO_MS = 45*60*1000;
@@ -1929,7 +1942,7 @@ if('serviceWorker' in navigator){
     if(m.type!=='notif-action') return;
     const i = (typeof m.i==='number' && state.cats[m.i]) ? m.i : state.cats.findIndex(c=>c.running);
     if(i<0) return;
-    if(m.action==='pause'){ if(state.cats[i].running) toggle(i); }
+    if(m.action==='pause'){ pauseTimer(i); }
     else if(m.action==='finish'){ finish(i); }
     // 'open' just focuses the app — nothing else to do
   });
@@ -1941,14 +1954,13 @@ window.addEventListener('load',()=>{
   if(mAct){
     const i=mI?+mI[1]:state.cats.findIndex(c=>c.running);
     if(i>=0 && state.cats[i]){
-      if(mAct[1]==='pause'&&state.cats[i].running) toggle(i);
+      if(mAct[1]==='pause'&&state.cats[i].running) pauseTimer(i);
       else if(mAct[1]==='finish') finish(i);
     }
     history.replaceState(null,'',location.pathname);
   }
 });
-// keep the notification's elapsed time fresh (~every 30s) while a timer runs
-setInterval(pushTimerNotification, 30000);
+// keep the notification's minute count fresh — pushed from tick() on each minute change
 
 </script>
 </body>

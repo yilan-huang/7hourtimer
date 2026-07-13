@@ -1,5 +1,5 @@
 /* Seven Hours — service worker (offline caching + ongoing timer notification) */
-const CACHE = 'seven-hours-v0.2.0-c';
+const CACHE = 'seven-hours-v0.2.0-d';
 const ASSETS = [
   './',
   './index.html',
@@ -67,10 +67,11 @@ async function showActive(d, opts){
   const elapsed = d.elapsed || 0;
   const goal = d.goal || 0;
   const over = elapsed > goal && goal > 0;
+  const doneMin = Math.floor(elapsed/60);           // whole minutes only
   const body = goal
-    ? (over ? `+${fmtMS(elapsed-goal)} past ${goalLabel(goal)} goal`
-            : `${fmtMS(elapsed)} of ${goalLabel(goal)}`)
-    : `${fmtMS(elapsed)} elapsed`;
+    ? (over ? `+${goalLabel(elapsed-goal)} past ${goalLabel(goal)} goal`
+            : `${doneMin}m / ${goalLabel(goal)} done`)
+    : `${doneMin}m done`;
   try {
     await self.registration.showNotification(d.name || 'Timer running', {
       tag: NTAG,
