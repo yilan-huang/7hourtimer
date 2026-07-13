@@ -456,6 +456,7 @@ body.night .cf-dot{background:rgba(255,255,255,.25)}
   padding:10px 22px;border-radius:22px;transition:color .2s,background .2s,border-color .2s;
 }
 .end-day:hover{color:var(--accent);border-color:var(--accent);background:var(--card-fill-hover)}
+.break-btn:hover{color:var(--done);border-color:var(--done)}
 .end-day-confirm{display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
   font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;color:var(--ink-soft)}
 .end-day-confirm.show{display:flex;animation:fadeIn .25s both}
@@ -514,6 +515,43 @@ body.night .tod-control .tod-lab,body.night .footer-note,body.night .version-not
 
 /* two-button row under the cards */
 .end-day-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* ===== in-app Pomodoro break prompt ===== */
+.pomo{position:fixed;inset:0;z-index:62;display:none;place-items:center;padding:20px;
+  background:rgba(20,15,10,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.pomo.show{display:grid;animation:pomo-fade .25s ease}
+@keyframes pomo-fade{from{opacity:0}to{opacity:1}}
+.pomo-card{background:var(--paper);border-radius:22px;max-width:340px;width:100%;text-align:center;
+  padding:32px 26px 26px;box-shadow:0 24px 70px rgba(40,30,20,.4);
+  animation:rise .5s cubic-bezier(.2,.7,.3,1.2)}
+.pomo-icon{font-size:52px;line-height:1;margin-bottom:6px}
+.pomo-card h2{font-size:26px;letter-spacing:-.01em;color:var(--ink);margin-bottom:8px}
+.pomo-line{font-family:"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.5;
+  color:var(--ink-soft);margin-bottom:22px}
+.pomo-btns{display:flex;gap:10px;justify-content:center}
+.pomo-btns button{font-family:"Helvetica Neue",Arial,sans-serif;cursor:pointer;font-size:13px;
+  font-weight:600;letter-spacing:.04em;padding:12px 18px;border-radius:12px;flex:1;transition:background .15s,color .15s}
+.pomo-rest{border:1.5px solid var(--accent);background:var(--accent);color:#fff}
+.pomo-rest:hover{filter:brightness(1.05)}
+.pomo-go{border:1.5px solid var(--line);background:var(--paper);color:var(--ink-soft)}
+.pomo-go:hover{border-color:var(--ink-soft);color:var(--ink)}
+
+/* ===== full-screen rest mode (calm, cool palette to signal "rest") ===== */
+.rest{position:fixed;inset:0;z-index:64;display:none;place-items:center;text-align:center;
+  background:linear-gradient(160deg,#1e3a3a 0%,#24506b 55%,#2b3a6b 100%);color:#eaf4f2}
+.rest.show{display:grid;animation:pomo-fade .4s ease}
+.rest-inner{padding:24px;animation:rise .6s cubic-bezier(.2,.7,.3,1.2)}
+.rest-tag{font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;letter-spacing:.28em;
+  text-transform:uppercase;opacity:.7;margin-bottom:14px}
+.rest-time{font-family:"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;
+  font-size:clamp(64px,20vw,120px);font-weight:200;line-height:1;letter-spacing:.01em}
+.rest-line{font-family:"Iowan Old Style",Georgia,serif;font-size:17px;opacity:.85;margin-top:16px;max-width:300px}
+.rest.done .rest-time{color:#8fe0b0}
+.rest-btn{margin-top:32px;cursor:pointer;font-family:"Helvetica Neue",Arial,sans-serif;font-size:13px;
+  font-weight:600;letter-spacing:.06em;padding:12px 26px;border-radius:12px;
+  border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#eaf4f2;transition:background .15s,color .15s}
+.rest-btn:hover{background:#eaf4f2;color:#24506b}
+.rest.done .rest-btn{background:#8fe0b0;border-color:#8fe0b0;color:#153a2a}
 
 /* ===== modals (Manage + Onboarding) ===== */
 .modal{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;
@@ -708,6 +746,7 @@ body.night .tod-control .tod-lab,body.night .footer-note,body.night .version-not
 
   <div class="end-day-wrap">
     <div class="end-day-row">
+      <button class="end-day break-btn" id="breakBtn">🍎 Break</button>
       <button class="end-day" id="manageBtn">Manage timers</button>
       <button class="end-day" id="endDayBtn">Finish &amp; start new day</button>
     </div>
@@ -738,7 +777,7 @@ body.night .tod-control .tod-lab,body.night .footer-note,body.night .version-not
     <button class="link" id="todAuto">Auto</button>
   </div>
 
-  <div class="version-note">v0.1.30 by @yillan_h</div>
+  <div class="version-note">v0.2.0 by @yillan_h</div>
 </div>
 
 <!-- Manage Timers modal -->
@@ -779,6 +818,27 @@ body.night .tod-control .tod-lab,body.night .footer-note,body.night .version-not
 <div class="confetti-layer" id="confettiLayer"></div>
 <div class="burst-scrim" id="burstScrim"></div>
 <div class="burst" id="burst"></div>
+
+<div class="pomo" id="pomo">
+  <div class="pomo-card">
+    <div class="pomo-icon">🍅</div>
+    <h2>Time for a break</h2>
+    <p class="pomo-line" id="pomoLine">You've focused for 45 minutes. A short rest keeps you sharp.</p>
+    <div class="pomo-btns">
+      <button class="pomo-rest" id="pomoRest">Start 15-min rest</button>
+      <button class="pomo-go" id="pomoGo">Keep going</button>
+    </div>
+  </div>
+</div>
+
+<div class="rest" id="rest">
+  <div class="rest-inner">
+    <div class="rest-tag" id="restTag">Resting</div>
+    <div class="rest-time" id="restTime">15:00</div>
+    <p class="rest-line" id="restLine">Step away from the screen. Breathe.</p>
+    <button class="rest-btn" id="restBtn">Skip rest</button>
+  </div>
+</div>
 
 <div class="celebrate" id="celebrate">
   <div class="msg">
@@ -1242,6 +1302,7 @@ function toggle(i){
     const wasOvertime = c.elapsed>c.goal;
     c.running=false;c.lastTick=null;
     if(activeIdx===i)activeIdx=-1;
+    runStretchStart=0;
     if(wasOvertime) celebrateOvertime(c);      // stopped past goal → overachievement
     else if(wasGoalMet) chime();               // exactly met goal → simple chime
   }else{
@@ -1253,9 +1314,12 @@ function toggle(i){
       if(state.allDone){state.allDone=null;removeTodayFromHist();}
     }
     c.running=true;c.lastTick=Date.now();
+    runStretchStart=Date.now();                 // begin a new 45-min nudge window
     if(!state.firstStart)state.firstStart=nowClock();
+    ensureNotifyPermission().then(pushTimerNotification);
   }
   save();refreshAll();
+  pushTimerNotification();
 }
 function finish(i){
   const c=state.cats[i];
@@ -1265,8 +1329,9 @@ function finish(i){
       // overtime → close it out: stop the timer, keep it done, and celebrate the overachievement
       const wasOvertime = c.elapsed>c.goal;
       c.running=false;c.lastTick=null;if(activeIdx===i)activeIdx=-1;
+      runStretchStart=0;
       if(wasOvertime) celebrateOvertime(c); else chime();
-      save();refreshAll();return;
+      save();refreshAll();pushTimerNotification();return;
     }
     // already parked-done → this is an explicit "Undo"
     c.done=false;
@@ -1276,8 +1341,9 @@ function finish(i){
   // not yet done → mark done, stop the timer, park it. Celebrate if the goal was met.
   const goalMet = c.elapsed>=c.goal;
   c.done=true;c.running=false;c.lastTick=null;if(activeIdx===i)activeIdx=-1;
+  runStretchStart=0;
   if(goalMet) celebrateFinish(c);
-  save();refreshAll();checkComplete();
+  save();refreshAll();checkComplete();pushTimerNotification();
 }
 function checkComplete(){
   const done=state.cats.filter(c=>c.done).length;
@@ -1400,6 +1466,22 @@ function tick(){
     positionSpokes();
     refreshProgress();
     checkComplete();
+  }
+  checkPomodoro(now);
+}
+
+/* ---- in-app Pomodoro nudge: every 45 min of a continuous running stretch ---- */
+const POMODORO_MS = 45*60*1000;
+let pomoNextAt = 0;   // wall-clock time of the next in-app nudge (0 = disarmed)
+function armPomodoro(){ pomoNextAt = (runStretchStart||Date.now()) + POMODORO_MS; }
+function disarmPomodoro(){ pomoNextAt = 0; }
+function checkPomodoro(now){
+  const running = state.cats.some(c=>c.running);
+  if(!running){ pomoNextAt=0; return; }
+  if(!pomoNextAt) armPomodoro();
+  if(now >= pomoNextAt){
+    pomoNextAt = now + POMODORO_MS;   // re-arm for the next 45 min
+    showPomodoro();
   }
 }
 
@@ -1535,6 +1617,82 @@ function showCelebrate(snap){
 }
 document.getElementById('celebClose').addEventListener('click',()=>celeb.classList.remove('show'));
 
+/* ---- in-app Pomodoro nudge + guided rest ---- */
+const REST_MS = 15*60*1000;        // fixed 15-minute rest
+const pomoEl=document.getElementById('pomo');
+const restEl=document.getElementById('rest');
+let pomoAutoHide=null;             // 30s auto-dismiss timer for the nudge
+let restTimerId=null, restEndAt=0, restResumeIdx=-1;
+
+function hidePomodoro(){ pomoEl.classList.remove('show'); clearTimeout(pomoAutoHide); pomoAutoHide=null; }
+function showPomodoro(){
+  const i=state.cats.findIndex(c=>c.running);
+  const mins=Math.round(POMODORO_MS/60000);
+  const name=i>=0?state.cats[i].name:'';
+  document.getElementById('pomoLine').textContent =
+    `You've focused ${mins} minutes${name?' on '+name:''}. A short rest keeps you sharp.`;
+  pomoEl.classList.add('show');
+  chime();vibrate([120,60,120,60,120]);
+  // auto-dismiss if ignored for 30s (it's a nudge, not a wall)
+  clearTimeout(pomoAutoHide);
+  pomoAutoHide=setTimeout(hidePomodoro, 30000);
+}
+document.getElementById('pomoGo').addEventListener('click',hidePomodoro);
+document.getElementById('pomoRest').addEventListener('click',()=>{
+  hidePomodoro();
+  startRest();
+});
+
+/* ----- 15-minute rest mode ----- */
+function fmtClock(ms){
+  const s=Math.max(0,Math.round(ms/1000));
+  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+function startRest(){
+  // remember which work timer to resume, then pause it (rest is NOT logged to any category)
+  restResumeIdx = state.cats.findIndex(c=>c.running);
+  if(restResumeIdx>=0){ toggle(restResumeIdx); }   // pauses it (clears work notification)
+  restEndAt = Date.now()+REST_MS;
+  restEl.classList.remove('done');
+  document.getElementById('restTag').textContent='Resting';
+  document.getElementById('restLine').textContent='Step away from the screen. Breathe.';
+  document.getElementById('restBtn').textContent='Skip rest';
+  document.getElementById('restTime').textContent=fmtClock(REST_MS);
+  restEl.classList.add('show');
+  clearInterval(restTimerId);
+  restTimerId=setInterval(tickRest,250);
+}
+function tickRest(){
+  const left=restEndAt-Date.now();
+  document.getElementById('restTime').textContent=fmtClock(left);
+  if(left<=0){ clearInterval(restTimerId); restTimerId=null; restDone(); }
+}
+function restDone(){
+  restEl.classList.add('done');
+  document.getElementById('restTag').textContent='Break’s over';
+  document.getElementById('restTime').textContent='00:00';
+  document.getElementById('restLine').textContent='Nicely rested. Ready to pick up where you left off?';
+  document.getElementById('restBtn').textContent='Back to work';
+  chime();vibrate([120,60,120,60,220]);
+}
+function endRest(){
+  clearInterval(restTimerId);restTimerId=null;
+  restEl.classList.remove('show','done');
+  // auto-resume the work timer that was running before the break
+  if(restResumeIdx>=0 && state.cats[restResumeIdx] && !state.cats[restResumeIdx].running){
+    toggle(restResumeIdx);   // restarts it + re-arms the next 45-min cycle
+  }
+  restResumeIdx=-1;
+}
+document.getElementById('restBtn').addEventListener('click',endRest);
+
+// manual break: start the rest now and reset the 45-min work counter
+document.getElementById('breakBtn').addEventListener('click',()=>{
+  hidePomodoro();
+  disarmPomodoro();   // reset the 45-min cycle; it re-arms when work resumes after rest
+  startRest();
+});
+
 /* ---- finish & start new day (combined, double-confirm) ---- */
 const endDayBtn=document.getElementById('endDayBtn');
 const endDayConfirm=document.getElementById('endDayConfirm');
@@ -1559,7 +1717,7 @@ document.getElementById('endDayYes').addEventListener('click',()=>{
   // stop any running timer, stamp finish time, log the detailed day (under the
   // date it STARTED), then reset to a fresh day
   state.cats.forEach((c)=>{if(c.running){c.running=false;c.lastTick=null;}});
-  activeIdx=-1;
+  activeIdx=-1;runStretchStart=0;swPost({type:'clear'});
   if(started){ if(!state.allDone)state.allDone=nowClock(); save(); logToday(); }
   // snapshot the day's numbers BEFORE we wipe state, for the summary
   const snap={
@@ -1713,6 +1871,8 @@ document.getElementById('onboardSkip').addEventListener('click',()=>{
 /* ---- init ---- */
 applyTimeOfDay();tickClock();buildSpokes();buildMobile();refreshAll();renderHist();
 if(!state.cats.length){openOnboard();}   // first run (or after full clear) → onboarding
+// if a timer was already running when the app was last open, resume its notification
+if(state.cats.some(c=>c.running)){runStretchStart=Date.now();setTimeout(pushTimerNotification,800);}
 window.addEventListener('resize',positionSpokes);
 setInterval(tick,250);
 setInterval(tickClock,1000);
@@ -1723,6 +1883,72 @@ window.addEventListener('beforeunload',save);
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 }
+
+/* ===== ongoing timer notification bridge =====
+   Drives the persistent Android notification via the service worker:
+   asks permission on first start, pushes the running timer's live state,
+   and applies Pause/Finish actions tapped on the notification. */
+let runStretchStart = 0;          // when the current continuous running stretch began (ms)
+let notifDenied = false;
+
+function notifSupported(){return 'serviceWorker' in navigator && 'Notification' in window;}
+
+async function ensureNotifyPermission(){
+  if(!notifSupported() || notifDenied) return false;
+  if(Notification.permission==='granted') return true;
+  if(Notification.permission==='denied'){notifDenied=true; return false;}
+  try{
+    const p = await Notification.requestPermission();
+    if(p!=='granted'){notifDenied=true; return false;}
+    return true;
+  }catch(e){return false;}
+}
+
+function swPost(msg){
+  if(!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.ready.then(reg=>{
+    (reg.active||navigator.serviceWorker.controller)?.postMessage(msg);
+  }).catch(()=>{});
+}
+
+// push the current running timer (if any) to the SW; called on state changes + each minute
+function pushTimerNotification(){
+  if(!notifSupported() || Notification.permission!=='granted') return;
+  const i = state.cats.findIndex(c=>c.running);
+  if(i<0){ swPost({type:'clear'}); return; }
+  const c = state.cats[i];
+  swPost({type:'timer', running:true, i,
+    name:c.name, elapsed:c.elapsed, goal:c.goal,
+    stretchStart: runStretchStart||Date.now()});
+}
+
+// receive Pause/Finish (or open) tapped on the notification
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message',e=>{
+    const m=e.data||{};
+    if(m.type!=='notif-action') return;
+    const i = (typeof m.i==='number' && state.cats[m.i]) ? m.i : state.cats.findIndex(c=>c.running);
+    if(i<0) return;
+    if(m.action==='pause'){ if(state.cats[i].running) toggle(i); }
+    else if(m.action==='finish'){ finish(i); }
+    // 'open' just focuses the app — nothing else to do
+  });
+}
+// if the app was opened via a notification action link (#act=...&i=...)
+window.addEventListener('load',()=>{
+  const h=location.hash||'';
+  const mAct=h.match(/act=(\w+)/), mI=h.match(/i=(\d+)/);
+  if(mAct){
+    const i=mI?+mI[1]:state.cats.findIndex(c=>c.running);
+    if(i>=0 && state.cats[i]){
+      if(mAct[1]==='pause'&&state.cats[i].running) toggle(i);
+      else if(mAct[1]==='finish') finish(i);
+    }
+    history.replaceState(null,'',location.pathname);
+  }
+});
+// keep the notification's elapsed time fresh (~every 30s) while a timer runs
+setInterval(pushTimerNotification, 30000);
 
 </script>
 </body>
