@@ -310,17 +310,19 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
 .cf-card.cf-center{box-shadow:0 16px 44px rgba(40,30,20,.22)}
 .cf-card.cf-center.running,.cf-card.cf-center.overtime{border-color:var(--accent-soft);
   box-shadow:0 0 0 1.5px var(--accent-soft),0 18px 50px rgba(40,30,20,.24)}
-/* finished / overrun timers recede — very faint, washed-out */
-.cf-card.done{border-color:transparent;opacity:.5;filter:saturate(.28)}
-.cf-card.cf-center.done{opacity:.7}   /* a touch more visible when it's the one you're looking at */
-.cf-card.done .mname{text-decoration:line-through;text-decoration-color:var(--done)}
+/* finished / overrun timers recede — faint, de-saturated, greyed and low-contrast */
+.cf-card.done{border-color:transparent;opacity:.38;filter:saturate(.18) grayscale(.35);
+  background:rgba(255,253,248,.10)}
+.cf-card.cf-center.done{opacity:.55}   /* a touch more visible when it's the one you're looking at */
+.cf-card.done .mname{text-decoration:line-through;text-decoration-color:var(--ink-soft);
+  font-weight:500;color:var(--ink-soft)}
 .cf-card .mname{font-size:22px;font-weight:700;line-height:1.15;outline:none;border-radius:4px;padding:1px 3px;max-width:96%}
 .cf-card .mname:focus{background:rgba(200,73,47,.08)}
 .cf-card .mnote{font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;color:var(--ink-soft);
   line-height:1.3;max-width:90%}
 .cf-card .mtime{font-family:"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;
   font-size:46px;font-weight:200;line-height:1}
-.cf-card.done .mtime{color:var(--done);font-weight:600}
+.cf-card.done .mtime{color:var(--ink-soft);font-weight:400}
 .cf-card.overtime .mtime{color:var(--done);font-weight:600}
 .cf-card .mdot{width:9px;height:9px;border-radius:50%;background:var(--accent-soft)}
 .cf-card.done .mdot{background:var(--done)}
@@ -531,6 +533,8 @@ body.night .tod-control .tod-lab,body.night .footer-note,body.night .version-not
 .modal-list{display:flex;flex-direction:column;gap:10px;margin:14px 0}
 .timer-row{display:flex;align-items:center;gap:10px;background:#faf5ec;border:1px solid rgba(31,27,22,.08);
   border-radius:12px;padding:10px 12px}
+.timer-row .tr-swatch{flex:none;width:16px;height:16px;border-radius:50%;
+  box-shadow:0 0 0 1px rgba(31,27,22,.12) inset}
 .timer-row .tr-name{flex:1;min-width:0;font-family:"Iowan Old Style",Georgia,serif;font-size:16px;
   font-weight:700;color:#1f1b16;background:none;border:none;outline:none;padding:4px 2px;border-bottom:1px dashed transparent}
 .timer-row .tr-name:focus{border-bottom-color:var(--accent)}
@@ -734,7 +738,7 @@ body.night .tod-control .tod-lab,body.night .footer-note,body.night .version-not
     <button class="link" id="todAuto">Auto</button>
   </div>
 
-  <div class="version-note">v0.1.29 by @yillan_h</div>
+  <div class="version-note">v0.1.30 by @yillan_h</div>
 </div>
 
 <!-- Manage Timers modal -->
@@ -887,6 +891,23 @@ function hueFromName(name){
   for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
   return h%360;
 }
+// semantic hue: warm/energetic activities skew red-orange, calm ones cool/green.
+// Falls back to the name hash so every timer still gets a distinct, stable colour.
+const HUE_KEYWORDS=[
+  [/(exercise|workout|gym|run|jog|sport|train|hiit|cardio|lift|yoga|walk|bike|swim)/, 12],  // warm red-orange
+  [/(cook|kitchen|meal|eat|food|bake)/, 28],           // orange
+  [/(clean|chore|tidy|laundry|errand|admin|work|email|task)/, 42],  // amber
+  [/(read|study|learn|research|write|journal|note)/, 210],          // blue
+  [/(code|program|build|design|dev)/, 260],            // indigo/violet
+  [/(music|art|draw|paint|create|guitar|piano|practice)/, 300],     // magenta
+  [/(rest|sleep|nap|relax|break|meditat|breath|calm|mindful)/, 160],// teal/green
+  [/(outdoor|nature|garden|hike)/, 130]                // green
+];
+function signatureHue(name){
+  const s=(name||'').toLowerCase();
+  for(const [re,hue] of HUE_KEYWORDS){ if(re.test(s)) return hue; }
+  return hueFromName(name);
+}
 function hslToRgb(h,s,l){
   h/=360;s/=100;l/=100;
   const k=n=>(n+h*12)%12, a=s*Math.min(l,1-l);
@@ -894,7 +915,8 @@ function hslToRgb(h,s,l){
   return [Math.round(f(0)*255),Math.round(f(8)*255),Math.round(f(4)*255)];
 }
 // a timer's signature color as a moderately saturated, mid tone
-function signatureRGB(name){return hslToRgb(hueFromName(name),52,55);}
+function signatureRGB(name){return hslToRgb(signatureHue(name),58,54);}
+function signatureCss(name){const c=signatureRGB(name);return `rgb(${c[0]},${c[1]},${c[2]})`;}
 // mix a color toward its luminance-grey by amount k (0=unchanged, 1=fully grey)
 function todDesat(c,k){const g=0.299*c[0]+0.587*c[1]+0.114*c[2];
   return [Math.round(c[0]+(g-c[0])*k),Math.round(c[1]+(g-c[1])*k),Math.round(c[2]+(g-c[2])*k)];}
@@ -1142,6 +1164,9 @@ function refreshMcard(i){
   el.classList.toggle('overtime', overtime);
   const prog = c.goal?Math.min(1,c.elapsed/c.goal):0;
   el.style.setProperty('--prog', prog);
+  // per-name signature colour drives the centre dot (done/overtime override to green via CSS)
+  const dot=el.querySelector('.mdot');
+  if(dot)dot.style.background = (c.done) ? '' : signatureCss(c.name);
   const ring=el.querySelector('.mring');
   if(ring)ring.style.setProperty('--prog', prog);
   const t=el.querySelector('.mtime');if(t)t.textContent=c.running?timerText(c):(c.done?doneLabel(c):(c.elapsed>0?timerText(c):fmt(c.remaining)));
@@ -1395,10 +1420,11 @@ function logToday(){
 }
 function removeTodayFromHist(){saveHist(loadHist().filter(d=>d.date!==state.date));renderHist();}
 function renderHist(){
-  const h=loadHist(),body=document.getElementById('hbody'),empty=document.getElementById('hempty');
+  const all=loadHist(),body=document.getElementById('hbody'),empty=document.getElementById('hempty');
   body.innerHTML='';
-  if(!h.length){empty.style.display='block';return;}
+  if(!all.length){empty.style.display='block';return;}
   empty.style.display='none';
+  const h=all.slice(0,7);   // main page shows only the latest 7 days (full history on the records page)
   h.forEach(d=>{
     const tr=document.createElement('tr');
     let bars='';for(let k=0;k<d.total;k++)bars+=`<i class="${k<d.done?'on':''}"></i>`;
@@ -1587,6 +1613,7 @@ function renderManageList(){
   state.cats.forEach((c,i)=>{
     const row=document.createElement('div');row.className='timer-row';
     row.innerHTML=`
+      <span class="tr-swatch" style="background:${signatureCss(c.name)}"></span>
       <input class="tr-name" value="${(c.name||'').replace(/"/g,'&quot;')}" data-i="${i}" maxlength="40">
       <div class="tr-goal">
         <button data-act="minus" data-i="${i}">&minus;</button>
@@ -1620,6 +1647,9 @@ manageList.addEventListener('input',e=>{
   if(e.target.classList.contains('tr-name')){
     const i=+e.target.dataset.i;
     state.cats[i].name=e.target.value.trim()||state.cats[i].name||'Untitled';
+    // live-update this row's colour swatch as the name changes
+    const sw=e.target.parentElement.querySelector('.tr-swatch');
+    if(sw)sw.style.background=signatureCss(state.cats[i].name);
     save();buildSpokes();buildMobile();refreshAll();
   }
 });
