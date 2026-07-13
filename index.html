@@ -24,6 +24,11 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{min-height:100%}
+/* when the app is not in the foreground, freeze EVERY animation so nothing
+   repaints in the background (saves battery/heat); it snaps to the correct
+   state the moment you return */
+body.app-hidden *,body.app-hidden *::before,body.app-hidden *::after{
+  animation-play-state:paused!important;transition:none!important}
 body{
   background:linear-gradient(155deg, var(--bg) 0%, var(--bg2) 55%, var(--bg3) 100%);
   background-attachment:fixed;background-size:cover;
@@ -777,7 +782,7 @@ body.night .tod-control .tod-lab,body.night .footer-note,body.night .version-not
     <button class="link" id="todAuto">Auto</button>
   </div>
 
-  <div class="version-note">v0.2.0 by @yillan_h</div>
+  <div class="version-note">v0.2.1 by @yillan_h</div>
 </div>
 
 <!-- Manage Timers modal -->
@@ -1888,9 +1893,39 @@ if(!state.cats.length){openOnboard();}   // first run (or after full clear) → 
 // if a timer was already running when the app was last open, resume its notification
 if(state.cats.some(c=>c.running)){runStretchStart=Date.now();setTimeout(pushTimerNotification,800);}
 window.addEventListener('resize',positionSpokes);
-setInterval(tick,250);
-setInterval(tickClock,1000);
-setInterval(()=>{applyTimeOfDay();if(typeof syncTodSlider==='function')syncTodSlider();},3*60*1000);
+
+/* ---- run loops only while the app is in the foreground ---- */
+let ivTick=null, ivClock=null, ivTod=null;
+function startLoops(){
+  if(ivTick)return;                 // already running
+  ivTick=setInterval(tick,250);
+  ivClock=setInterval(tickClock,1000);
+  ivTod=setInterval(()=>{applyTimeOfDay();if(typeof syncTodSlider==='function')syncTodSlider();},3*60*1000);
+}
+function stopLoops(){
+  clearInterval(ivTick);clearInterval(ivClock);clearInterval(ivTod);
+  ivTick=ivClock=ivTod=null;
+  clearInterval(restTimerId);restTimerId=null;   // rest countdown too
+}
+function onVisibility(){
+  if(document.hidden){
+    document.body.classList.add('app-hidden');
+    stopLoops();
+    save();                          // persist so elapsed is recomputed correctly on return
+  }else{
+    document.body.classList.remove('app-hidden');
+    // snap everything to the correct current state, then resume loops
+    if(state.cats.some(c=>c.running)) tick();   // recomputes elapsed from wall-clock
+    tickClock();applyTimeOfDay();refreshAll();
+    if(restEl.classList.contains('show') && restEndAt){   // resume a rest countdown mid-break
+      if(Date.now()>=restEndAt){ if(!restEl.classList.contains('done')) restDone(); }
+      else restTimerId=setInterval(tickRest,250);
+    }
+    startLoops();
+  }
+}
+document.addEventListener('visibilitychange',onVisibility);
+startLoops();
 window.addEventListener('beforeunload',save);
 
 /* ---- PWA: register service worker for offline + installability ---- */
