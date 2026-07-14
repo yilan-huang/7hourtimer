@@ -165,6 +165,59 @@ h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.02em;line-height:.95}
   transition:color .15s;margin:0 2px}
 .foot-link:hover{color:var(--accent)}
 .foot-danger:hover{color:#b5432f}
+/* day edit / add controls */
+.day-edit{font-family:"Helvetica Neue",Arial,sans-serif;cursor:pointer;font-size:10px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;margin-left:8px;padding:3px 10px;border-radius:20px;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);transition:color .15s,border-color .15s}
+.day-edit:hover{color:var(--accent);border-color:var(--accent)}
+.add-day-btn{font-family:"Helvetica Neue",Arial,sans-serif;cursor:pointer;font-size:10px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;margin-left:auto;padding:5px 12px;border-radius:20px;
+  border:1px dashed var(--accent);background:transparent;color:var(--accent)}
+.add-day-btn:hover{background:var(--accent);color:#fff;border-style:solid}
+
+/* day editor modal */
+.dmodal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(20,16,12,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.dmodal.show{display:flex;animation:dmfade .2s both}
+@keyframes dmfade{from{opacity:0}to{opacity:1}}
+.dmodal-card{width:100%;max-width:520px;max-height:88vh;overflow-y:auto;background:var(--paper);
+  border-radius:22px 22px 0 0;padding:22px 22px 26px;box-shadow:0 -10px 50px rgba(40,30,20,.3)}
+@media(min-width:560px){.dmodal{align-items:center}.dmodal-card{border-radius:22px}}
+.dmodal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.dmodal-head h2{font-size:22px;letter-spacing:-.01em}
+.dmodal-x{background:none;border:none;font-size:26px;line-height:1;cursor:pointer;color:var(--ink-soft);padding:0 4px}
+.dmodal-x:hover{color:var(--accent)}
+.date-field{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-family:"Helvetica Neue",Arial,sans-serif;font-size:13px;color:var(--ink-soft)}
+.date-field input{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#faf5ec;color:var(--ink)}
+.dedit-list{display:flex;flex-direction:column;gap:8px}
+.dedit-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;
+  background:#faf5ec;border:1px solid rgba(31,27,22,.08);border-radius:12px;padding:8px 10px}
+.dedit-row input.de-name{font-family:"Iowan Old Style",Georgia,serif;font-size:15px;font-weight:600;color:var(--ink);
+  background:none;border:none;border-bottom:1px dashed transparent;outline:none;min-width:0;padding:2px}
+.dedit-row input.de-name:focus{border-bottom-color:var(--accent)}
+.de-time{display:flex;align-items:center;gap:8px;font-family:"Helvetica Neue",Arial,sans-serif}
+.de-time button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--paper);
+  color:var(--accent);font-size:18px;line-height:1;cursor:pointer}
+.de-time button:hover{border-color:var(--accent)}
+.de-time .de-val{font-size:13px;font-variant-numeric:tabular-nums;min-width:52px;text-align:center;color:var(--ink)}
+.de-done{cursor:pointer;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+  border:1px solid var(--line);border-radius:16px;padding:5px 10px;background:var(--paper);color:var(--ink-soft);font-family:"Helvetica Neue",Arial,sans-serif}
+.de-done.on{background:var(--done-soft);border-color:var(--done);color:#234a34}
+.de-del{background:none;border:none;color:var(--ink-soft);cursor:pointer;font-size:18px;padding:0 2px}
+.de-del:hover{color:#b5432f}
+.add-cat-btn{width:100%;margin-top:10px;font-family:"Helvetica Neue",Arial,sans-serif;cursor:pointer;
+  font-size:12px;font-weight:600;letter-spacing:.05em;padding:10px;border-radius:12px;
+  border:1px dashed var(--line);background:transparent;color:var(--ink-soft)}
+.add-cat-btn:hover{border-color:var(--accent);color:var(--accent)}
+.dmodal-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}
+.del-day{font-family:"Helvetica Neue",Arial,sans-serif;cursor:pointer;font-size:12px;font-weight:600;
+  letter-spacing:.05em;text-transform:uppercase;padding:10px 16px;border-radius:12px;
+  border:1px solid var(--line);background:var(--paper);color:#b5432f}
+.del-day:hover{border-color:#b5432f}
+.save-day{font-family:"Helvetica Neue",Arial,sans-serif;cursor:pointer;font-size:13px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;padding:11px 26px;border-radius:22px;border:none;
+  background:var(--accent);color:#fff;margin-left:auto}
+.save-day:hover{filter:brightness(1.08)}
 </style>
 </head>
 <body>
@@ -205,7 +258,9 @@ h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.02em;line-height:.95}
     <button id="exportBtn">Export CSV</button>
     <input type="file" id="restoreFile" accept=".json,.csv,application/json,text/csv" style="display:none">
   </div>
-  <div class="sec-title daily-log-title">Daily log <span class="log-hint">swipe →</span></div>
+  <div class="sec-title daily-log-title">Daily log <span class="log-hint">swipe →</span>
+    <button id="addDayBtn" class="add-day-btn">+ Add a past day</button>
+  </div>
   <div id="days"></div>
   <div class="empty" id="empty" style="display:none">
     No days logged yet.<br>Finish a day in the <a href="index.html">timer</a> and it will appear here.
@@ -214,6 +269,26 @@ h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.02em;line-height:.95}
     Stored on this device.
     <span class="foot-link" id="restoreBtn">Restore</span> ·
     <span class="foot-link foot-danger" id="clearBtn">Clear history</span>
+  </div>
+</div>
+
+<!-- Day editor (edit a past day / add a missed day) -->
+<div class="dmodal" id="dayEditor">
+  <div class="dmodal-card">
+    <div class="dmodal-head">
+      <h2 id="dayEditTitle">Edit day</h2>
+      <button class="dmodal-x" id="dayEditClose">&times;</button>
+    </div>
+    <label class="date-field">
+      <span>Date</span>
+      <input type="date" id="dayEditDate">
+    </label>
+    <div class="dedit-list" id="dayEditList"></div>
+    <button class="add-cat-btn" id="dayAddCat">+ Add a category</button>
+    <div class="dmodal-foot">
+      <button class="del-day" id="dayEditDelete">Delete day</button>
+      <button class="save-day" id="dayEditSave">Save</button>
+    </div>
   </div>
 </div>
 
@@ -254,7 +329,8 @@ if(!hist.length){
   document.getElementById('summary').style.display='none';
   document.getElementById('effort').style.display='none';
   document.querySelector('.controls').style.display='none';
-  document.querySelector('.daily-log-title').style.display='none';
+  // keep the "Add a past day" affordance available, but drop the swipe hint
+  const hint=document.querySelector('.log-hint'); if(hint) hint.style.display='none';
 }else{
   // ---- per-day aggregates (used by summary, streaks, heatmap, bests) ----
   // build a map keyed by date so we can walk the calendar and detect gaps
@@ -409,7 +485,8 @@ if(!hist.length){
       <div class="day-head">
         <div class="day-date">${prettyDate(d.date)}</div>
         <div class="day-meta">${span}
-          <span class="pill ${full?'full':'part'}">${done}/${total}</span></div>
+          <span class="pill ${full?'full':'part'}">${done}/${total}</span>
+          <button class="day-edit" data-date="${d.date}" aria-label="Edit this day">Edit</button></div>
       </div>
       <div class="day-cats">${rows}</div>
       <div class="day-total">Total focused: <strong>${fmtDur(daySpent)}</strong>${dayOver>0?` &middot; extra effort <strong style="color:var(--done)">+${fmtDur(dayOver)}</strong>`:''}</div>
@@ -530,10 +607,121 @@ document.getElementById('clearBtn')?.addEventListener('click',()=>{
   }
 });
 
+/* ---- day editor: edit a past day, add a missed day, delete a day ---- */
+function saveHist(arr){ localStorage.setItem(HKEY, JSON.stringify(arr)); }
+const STEP=15*60;                       // 15-minute steps (matches the timer app)
+const dayEditor=document.getElementById('dayEditor');
+const dayEditList=document.getElementById('dayEditList');
+let editDate=null;                      // original date being edited (null = adding new)
+let editCats=[];                        // working copy: [{name,goal,spent,done}]
+
+function catRowHtml(c,idx){
+  return `<div class="dedit-row" data-idx="${idx}">
+    <input class="de-name" value="${String(c.name||'').replace(/"/g,'&quot;')}" maxlength="40">
+    <div class="de-time">
+      <button data-act="minus">&minus;</button>
+      <span class="de-val">${fmtDur(c.spent)}</span>
+      <button data-act="plus">+</button>
+    </div>
+    <button class="de-done ${c.done?'on':''}" data-act="done">${c.done?'Done':'Mark'}</button>
+    <button class="de-del" data-act="del" aria-label="Remove">&times;</button>
+  </div>`;
+}
+function renderDayEditor(){
+  dayEditList.innerHTML=editCats.map((c,i)=>catRowHtml(c,i)).join('');
+}
+function openDayEditor(date){
+  editDate=date;
+  const all=loadHist();
+  if(date){
+    const d=all.find(x=>x.date===date);
+    editCats=normalizeCats(d||{cats:[]});
+    document.getElementById('dayEditTitle').textContent='Edit day';
+    document.getElementById('dayEditDate').value=date;
+    document.getElementById('dayEditDelete').style.display='';
+  }else{
+    // adding a new day: seed categories from the most recent logged day (goals only, zero time)
+    const seed = all.length ? normalizeCats(all[0]) : [];
+    editCats = seed.length
+      ? seed.map(c=>({name:c.name,goal:c.goal,spent:0,done:false}))
+      : [{name:'Focus',goal:DURATION,spent:0,done:false}];
+    document.getElementById('dayEditTitle').textContent='Add a past day';
+    document.getElementById('dayEditDate').value=new Date().toLocaleDateString('en-CA');
+    document.getElementById('dayEditDelete').style.display='none';
+  }
+  renderDayEditor();
+  dayEditor.classList.add('show');
+}
+function closeDayEditor(){ dayEditor.classList.remove('show'); editDate=null; editCats=[]; }
+
+dayEditList.addEventListener('click',e=>{
+  const btn=e.target.closest('button'); if(!btn) return;
+  const row=e.target.closest('.dedit-row'); if(!row) return;
+  const idx=+row.dataset.idx, c=editCats[idx]; if(!c) return;
+  const act=btn.dataset.act;
+  if(act==='plus') c.spent+=STEP;
+  else if(act==='minus') c.spent=Math.max(0,c.spent-STEP);
+  else if(act==='done') c.done=!c.done;
+  else if(act==='del'){ editCats.splice(idx,1); renderDayEditor(); return; }
+  // reflect just this row
+  const val=row.querySelector('.de-val'); if(val) val.textContent=fmtDur(c.spent);
+  const dn=row.querySelector('.de-done'); if(dn){ dn.classList.toggle('on',c.done); dn.textContent=c.done?'Done':'Mark'; }
+});
+dayEditList.addEventListener('input',e=>{
+  if(e.target.classList.contains('de-name')){
+    const row=e.target.closest('.dedit-row'); const idx=+row.dataset.idx;
+    if(editCats[idx]) editCats[idx].name=e.target.value;
+  }
+});
+document.getElementById('dayAddCat').addEventListener('click',()=>{
+  editCats.push({name:'New category',goal:DURATION,spent:0,done:false});
+  renderDayEditor();
+  const rows=dayEditList.querySelectorAll('.de-name');
+  const last=rows[rows.length-1]; if(last){last.focus();last.select();}
+});
+document.getElementById('dayEditSave').addEventListener('click',()=>{
+  const newDate=document.getElementById('dayEditDate').value;
+  if(!newDate){ alert('Pick a date for this day.'); return; }
+  const cats=editCats
+    .map(c=>({name:(c.name||'').trim()||'Untitled', goal:c.goal||DURATION, spent:Math.max(0,c.spent||0), done:!!c.done}));
+  if(!cats.length){ alert('Add at least one category, or delete the day instead.'); return; }
+  let all=loadHist();
+  // if the date changed or is new, drop any existing entry on the target date (and the original)
+  all=all.filter(d=>d.date!==newDate && d.date!==editDate);
+  const done=cats.filter(c=>c.done).length;
+  const rebuilt={
+    date:newDate, firstStart:null, allDone:null,
+    done, total:cats.length, cats,
+    loggedAt:new Date().toISOString(), edited:true
+  };
+  // preserve original start/finish stamps when editing the same date
+  if(editDate){
+    const orig=loadHist().find(d=>d.date===editDate);
+    if(orig){ rebuilt.firstStart=orig.firstStart||null; rebuilt.allDone=orig.allDone||null; }
+  }
+  all.push(rebuilt);
+  all.sort((a,b)=>a.date<b.date?1:-1);   // newest first
+  saveHist(all);
+  location.reload();
+});
+document.getElementById('dayEditDelete').addEventListener('click',()=>{
+  if(!editDate) return;
+  if(confirm('Delete this day’s record? This cannot be undone.')){
+    saveHist(loadHist().filter(d=>d.date!==editDate));
+    location.reload();
+  }
+});
+document.getElementById('dayEditClose').addEventListener('click',closeDayEditor);
+dayEditor.addEventListener('click',e=>{if(e.target===dayEditor)closeDayEditor();});
+document.getElementById('addDayBtn')?.addEventListener('click',()=>openDayEditor(null));
+// edit buttons on day cards (delegated, since cards render into #days)
+daysEl.addEventListener('click',e=>{
+  const b=e.target.closest('.day-edit'); if(b) openDayEditor(b.dataset.date);
+});
+
 /* ---- PWA: register service worker ---- */
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
-}
-</script>
+}</script>
 </body>
 </html>

@@ -332,6 +332,14 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
 .cf-card .mdot{width:9px;height:9px;border-radius:50%;background:var(--accent-soft)}
 .cf-card.done .mdot{background:var(--done)}
 .cf-card.overtime .mdot{background:var(--done);animation:pulse 1.6s infinite}
+/* tiny adjust-time icon, top-right of each card (only interactive on the center card) */
+.card-edit{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;
+  border:none;background:rgba(31,27,22,.06);color:var(--ink-soft);cursor:pointer;display:grid;
+  place-items:center;padding:0;opacity:.6;transition:opacity .15s,background .15s}
+.card-edit svg{width:16px;height:16px;fill:none}
+.card-edit:hover{opacity:1;background:rgba(31,27,22,.12)}
+.cf-card:not(.cf-center) .card-edit{pointer-events:none;opacity:0}
+body.night .card-edit{background:rgba(255,255,255,.12);color:rgba(255,255,255,.75)}
 /* flowing light-edge that hugs the center card. The lit arc grows with --prog
    so the glowing border gradually completes its full loop as the timer elapses.
    Soft-blurred + slowly flowing (rotating sheen) rather than a hard ring line. */
@@ -599,6 +607,19 @@ body.night .tod-control .tod-lab,body.night .footer-note,body.night .version-not
   background:var(--accent);color:#fff;margin-left:auto}
 .modal-done:hover{filter:brightness(1.08)}
 .modal-done:disabled{background:var(--line);color:#fff;cursor:not-allowed;filter:none}
+/* adjust-time modal */
+.adjust-card{max-width:380px}
+.adjust-sub{font-family:"Helvetica Neue",Arial,sans-serif;font-size:13px;color:var(--ink-soft);
+  line-height:1.5;margin:6px 0 20px}
+.adjust-stepper{display:flex;align-items:center;justify-content:center;gap:20px}
+.adjust-stepper button{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--accent);
+  background:var(--paper);color:var(--accent);font-size:26px;line-height:1;cursor:pointer;
+  display:grid;place-items:center;transition:background .15s,color .15s}
+.adjust-stepper button:hover{background:var(--accent);color:#fff}
+.adjust-val{text-align:center;min-width:96px}
+.adjust-val #adjustVal{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);display:block;line-height:1}
+.adjust-cap{font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-soft);margin-top:6px;display:block}
 /* onboarding */
 .onboard-sub{font-family:"Helvetica Neue",Arial,sans-serif;font-size:13px;color:var(--ink-soft);
   line-height:1.6;margin:6px 0 16px}
@@ -783,7 +804,6 @@ body.night .tod-control .tod-lab,body.night .footer-note,body.night .version-not
   </div>
 
   <div class="version-note">v0.2.1 by @yillan_h</div>
-  <div class="version-note" id="notifDebug" style="opacity:.8"></div>
 </div>
 
 <!-- Manage Timers modal -->
@@ -817,6 +837,25 @@ body.night .tod-control .tod-lab,body.night .footer-note,body.night .version-not
     <div class="modal-foot">
       <span class="onboard-count" id="onboardCount">0 selected</span>
       <button class="modal-done" id="onboardStart" disabled>Start my day</button>
+    </div>
+  </div>
+</div>
+
+<!-- Adjust time (quick-add to today's timer) -->
+<div class="modal" id="adjustModal">
+  <div class="modal-card adjust-card">
+    <div class="modal-head">
+      <h2 id="adjustTitle">Adjust time</h2>
+      <button class="modal-x" id="adjustClose">&times;</button>
+    </div>
+    <p class="adjust-sub">Correct today's tracked time — for effort you did away from the app.</p>
+    <div class="adjust-stepper">
+      <button id="adjMinus" aria-label="Subtract 15 minutes">&minus;</button>
+      <div class="adjust-val"><span id="adjustVal">0m</span><span class="adjust-cap">tracked today</span></div>
+      <button id="adjPlus" aria-label="Add 15 minutes">+</button>
+    </div>
+    <div class="modal-foot">
+      <button class="modal-done" id="adjustDone">Done</button>
     </div>
   </div>
 </div>
@@ -916,7 +955,8 @@ const ICON={
   play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
   pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>',
   check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  undo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5V3M5 7a8 8 0 1 1-2 5.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  undo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5V3M5 7a8 8 0 1 1-2 5.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2 2 0 0 0-2.83-2.83L5 17.2V20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
 };
 // display for a category: counts down to 00:00, then shows overtime as +MM:SS
 function timerText(c){
@@ -1132,6 +1172,7 @@ function buildMobile(){
     el.innerHTML=`
       <div class="mglow"></div>
       <div class="mring"></div>
+      <button class="card-edit" data-act="edit" data-i="${i}" aria-label="Adjust time">${ICON.edit}</button>
       <span class="mname" contenteditable="true" spellcheck="false" data-i="${i}">${c.name}</span>
       <span class="mnote">${c.note||''}</span>
       <span class="mtime" data-time="${i}">${fmt(c.remaining)}</span>
@@ -1402,6 +1443,7 @@ cfTrack.addEventListener('click',e=>{
   const i=+btn.dataset.i,act=btn.dataset.act;
   if(act==='toggle')toggle(i);
   else if(act==='done')finish(i);
+  else if(act==='edit')openAdjust(i);
 });
 cfTrack.addEventListener('blur',e=>{
   if(e.target.classList.contains('mname')){
@@ -1784,6 +1826,32 @@ function rebuildTimers(){
 
 const manageModal=document.getElementById('manageModal');
 const manageList=document.getElementById('manageList');
+
+/* ---- adjust time (quick-add) for a timer's TODAY total ---- */
+const adjustModal=document.getElementById('adjustModal');
+let adjustIdx=-1;
+function renderAdjust(){
+  const c=state.cats[adjustIdx]; if(!c)return;
+  document.getElementById('adjustTitle').textContent='Adjust · '+c.name;
+  document.getElementById('adjustVal').textContent=goalLabel(c.elapsed||0);
+}
+function openAdjust(i){ adjustIdx=i; renderAdjust(); adjustModal.classList.add('show'); }
+function closeAdjust(){ adjustModal.classList.remove('show'); adjustIdx=-1; }
+function nudgeAdjust(delta){
+  const c=state.cats[adjustIdx]; if(!c)return;
+  c.elapsed=Math.max(0,(c.elapsed||0)+delta);
+  c.remaining=Math.max(0,c.goal-c.elapsed);
+  c.done = c.elapsed>=c.goal ? c.done : false;   // dropping below goal un-marks done
+  if(c.elapsed>=c.goal && !c.running && !c.done) c.done=true;  // reaching goal marks done
+  if(c.running)c.lastTick=Date.now();            // keep live timing consistent
+  save();renderAdjust();refreshAll();
+}
+document.getElementById('adjPlus').addEventListener('click',()=>nudgeAdjust(GOAL_STEP));
+document.getElementById('adjMinus').addEventListener('click',()=>nudgeAdjust(-GOAL_STEP));
+document.getElementById('adjustDone').addEventListener('click',closeAdjust);
+document.getElementById('adjustClose').addEventListener('click',closeAdjust);
+adjustModal.addEventListener('click',e=>{if(e.target===adjustModal)closeAdjust();});
+
 function openManage(){renderManageList();manageModal.classList.add('show');}
 function closeManage(){manageModal.classList.remove('show');}
 function renderManageList(){
@@ -1971,13 +2039,11 @@ function pushTimerNotification(){
     stretchStart: runStretchStart||Date.now()});
 }
 
-// receive Pause/Finish (or open) tapped on the notification
-function notifDebug(t){const el=document.getElementById('notifDebug');if(el)el.textContent='notif: '+t+' @'+new Date().toLocaleTimeString();}
+// receive Pause (or open) tapped on the notification
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',e=>{
     const m=e.data||{};
     if(m.type!=='notif-action') return;
-    notifDebug('msg action='+JSON.stringify(m.action)+' i='+m.i);
     const i = (typeof m.i==='number' && state.cats[m.i]) ? m.i : state.cats.findIndex(c=>c.running);
     if(i<0) return;
     if(m.action==='pause'){ pauseTimer(i); }
@@ -1990,7 +2056,6 @@ window.addEventListener('load',()=>{
   const h=location.hash||'';
   const mAct=h.match(/act=(\w+)/), mI=h.match(/i=(\d+)/);
   if(mAct){
-    notifDebug('hash act='+mAct[1]+' i='+(mI?mI[1]:'?'));
     const i=mI?+mI[1]:state.cats.findIndex(c=>c.running);
     if(i>=0 && state.cats[i]){
       if(mAct[1]==='pause'&&state.cats[i].running) pauseTimer(i);
